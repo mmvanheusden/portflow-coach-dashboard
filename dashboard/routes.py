@@ -87,7 +87,7 @@ def text_on_filter(background: str | None) -> str:
 
 @bp.app_template_filter("markdown")
 def markdown_filter(text: str | None):
-    """Spec 043: the AI's Markdown as safe HTML; a single newline stays a line break."""
+    """Spec 058, F6: Markdown as safe HTML; a single newline stays a line break."""
     return markdown_text.to_html(text, line_breaks=True, heading="h4")
 
 
@@ -123,6 +123,7 @@ def shell_context():
         "beta": current_app.extensions["updater"].beta(),                    # spec 020, B7
         "hide_names": hide_names.is_on(),                                    # spec 033
         "browser_missing": browsers.dashboard_choice(current_app.config["DATABASE"]).missing,   # spec 045, F10
+        "notes_on": note_data.enabled(get_db()),                             # spec 058, F17
     }
 
 
@@ -185,6 +186,7 @@ def _table_context() -> dict:
             "compact": overview_data.filters_compact(conn, page),   # spec 028
             "active_filters": overview_data.active_filter_count(args, grouping, default_grouping),
             "can_hide": True,   # spec 019, F4-F6: the eye icon with every choice of who (2026-11-19)
+            "can_note": note_data.enabled(conn),   # spec 058, F12, F13: the pencils
             "all_hidden": args["wie"] == "zichtbaar" and bool(all_rows) and all(r["hidden"] for r in all_rows),
             "who_options": overview_data.who_options(conn, user, page),
             "grouping_options": overview_data.grouping_options(conn),
@@ -426,7 +428,8 @@ def student_page(student_id: int):
         requests=timeline.student_open_requests(conn, row, date.today()),
         assessed=timeline.student_assessed_requests(conn, student_id, start, end),   # F7
         edit_url=url_for("pages.student_edit_page", student_id=student_id, terug=request.full_path.rstrip("?")),
-        export_connected=bool(current_app.extensions["portflow"].token))   # spec 054, F2
+        export_connected=bool(current_app.extensions["portflow"].token),   # spec 054, F2
+        student_notes=note_data.for_student(conn, student_id) if note_data.enabled(conn) else None)   # spec 058, F14
 
 
 def _evidence_context(conn, student_id: int, weeks: list[dict], start: date, end: date, message: str | None = None,
@@ -630,8 +633,15 @@ def _notes_page(chosen: str = "", *, new_text: str = "", error: str = "", edit_i
                        error=error, **context), status
 
 
+def _notes_off():
+    """Spec 058, F17: the page says notes are off, with a link to the setting."""
+    return render_page("notes", notes_off=True)
+
+
 @bp.get("/notities")
 def notes():
+    if not note_data.enabled(get_db()):
+        return _notes_off()
     return _notes_page(request.args.get("over", ""), new_text=request.args.get("tekst", ""),   # tekst: Notities tonen without JavaScript
                        list_only=request.args.get("deel") == "lijst")
 
@@ -639,6 +649,8 @@ def notes():
 @bp.post("/notities")
 def note_add():
     """F2, F3: save a note; without text or subject the page says what is missing and keeps the text."""
+    if not note_data.enabled(get_db()):
+        return redirect(url_for("pages.notes"))   # spec 058, F17
     key, text = request.form.get("over", ""), request.form.get("tekst", "").strip()
     conn = get_db()
     missing = [what for what, ok in (("vul een tekst in", bool(text)),
@@ -652,9 +664,50 @@ def note_add():
     return redirect(url_for("pages.notes", over=key))
 
 
+def _note_panel(key: str, *, text: str = "", error: str = "", status: int = 200):
+    """F12: the contents of the side panel "Nieuwe notitie"."""
+    conn = get_db()
+    label = note_data.subject_label(conn, key)
+    if label is None or not note_data.enabled(conn):
+        abort(404)
+    return render_template("_note_panel.html", key=key, label=label, text=text, error=error,
+                           notes=note_data.about(conn, key)), status
+
+
+@bp.get("/notities/paneel")
+def note_panel():
+    """Spec 058, F12, F14: the side panel "Nieuwe notitie" about the student (or project) in `over`."""
+    return _note_panel(request.args.get("over", ""))
+
+
+@bp.post("/notities/paneel")
+def note_panel_save():
+    """Spec 058, F12: save from the side panel; 204 closes the panel, without text it stays open."""
+    key, text = request.form.get("over", ""), request.form.get("tekst", "").strip()
+    if not text:
+        return _note_panel(key, error="Vul een tekst in.", status=400)
+    conn = get_db()
+    if note_data.subject_label(conn, key) is None or not note_data.enabled(conn):
+        abort(404)
+    note_data.add(conn, key, text)
+    return "", 204
+
+
+@bp.get("/studenten/<int:student_id>/notities")
+def student_notes(student_id: int):
+    """Spec 058, F14: the card Notities alone, for the student page after saving in the side panel."""
+    conn = get_db()
+    found = note_data.for_student(conn, student_id) if note_data.enabled(conn) else None
+    if found is None:
+        abort(404)
+    return render_template("_student_notes.html", student_notes=found)
+
+
 @bp.post("/notities/<int:note_id>/bewerken")
 def note_edit(note_id: int):
     """F7: new text; the subject stays."""
+    if not note_data.enabled(get_db()):
+        return redirect(url_for("pages.notes"))   # spec 058, F17
     conn = get_db()
     note = note_data.find(conn, note_id)
     if note is None:
@@ -670,6 +723,8 @@ def note_edit(note_id: int):
 @bp.post("/notities/<int:note_id>/verwijderen")
 def note_delete(note_id: int):
     """F8: after the confirmation on the page."""
+    if not note_data.enabled(get_db()):
+        return redirect(url_for("pages.notes"))   # spec 058, F17
     conn = get_db()
     note = note_data.find(conn, note_id)
     if note is None:
@@ -951,6 +1006,7 @@ def settings_sections(args, portflow_state: str, browser_missing, update_availab
         "kleuren": args.get("kleuren") == "ok" or args.get("kleuren_ingediend") == "ok",
         "semesterperiode": bool(args.get("fout")),
         "ai-advies": args.get("model") == "ok" or args.get("laptop") == "ok",
+        "notities": args.get("notities") == "ok",   # spec 058, F16
         "versie": bool(args.get("versie")),
         "demodata": confirm == "demodata-verwijderen",
         "alles-verwijderen": confirm in ("alles-verwijderen", "alles-verwijderen-2") or bool(args.get("reset_fout")),
@@ -981,6 +1037,7 @@ def settings():
         semester_end=end.isoformat(),
         semester_saved=saved,
         semester_error=request.args.get("fout", ""),
+        notes_summary=note_data.settings_summary(conn), notes_saved=request.args.get("notities") == "ok",   # spec 058, F16
         reset_step=request.args.get("bevestig") if request.args.get("bevestig") in ("alles-verwijderen", "alles-verwijderen-2") else None,
         reset_summary=reset.summary(conn),
         schemes=overview_data.SCHEMES, scheme_saved=request.args.get("kleuren") == "ok",   # spec 044, F1
@@ -1013,6 +1070,13 @@ def save_semester_period():
     if error:
         return redirect(url_for("pages.settings", fout=error) + "#semesterperiode")
     return redirect(url_for("pages.settings") + "#semesterperiode")
+
+
+@bp.post("/instellingen/notities")
+def save_notes_setting():
+    """Spec 058, F16: notes on or off; the notes themselves stay (F17)."""
+    note_data.set_enabled(get_db(), request.form.get("aan") == "1")
+    return redirect(url_for("pages.settings", notities="ok") + "#notities")
 
 
 @bp.post("/instellingen/alles-verwijderen")

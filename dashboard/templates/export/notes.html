@@ -1,0 +1,21 @@
+{% extends "_page.html" %}
+{# Spec 058, F15: the notes about the student and the student's project, made in the period. #}
+{% block title %}Notities{% endblock %}
+{% block main %}
+  <p class="crumbs"><strong>Notities</strong></p>
+  <p class="lead">Notities van de coach in het dashboard, gemaakt in de periode {{ period }}. Ze komen niet uit Portflow.</p>
+  {% for part in [{"title": "Over " ~ s.name, "notes": notes.notes}]
+                 + ([{"title": "Over project " ~ notes.project.label, "notes": notes.project.notes}] if notes.project else []) %}
+  <section class="card">
+    <h2>{{ part.title }} <span class="muted">· {{ part.notes|length }}</span></h2>
+    {% for n in part.notes %}
+    <div class="entry">
+      <div class="entry-head"><span class="date">{{ n.created }}</span>{% if n.updated %}<span class="muted small">aangepast op {{ n.updated }}</span>{% endif %}</div>
+      <div class="entry-text rich">{{ markdown(n.text) }}</div>
+    </div>
+    {% else %}
+    <p class="muted" style="margin:0">Geen notities in deze periode.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+{% endblock %}

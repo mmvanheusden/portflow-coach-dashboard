@@ -14,6 +14,9 @@
   {% endif %}
 {% endmacro %}
 {% block content %}
+{% if notes_off %}{# spec 058, F17 #}
+<section class="card"><p>Notities staan uit. Je kunt ze aanzetten bij <a href="{{ url_for('pages.settings') }}#notities">Instellingen › Notities</a>.</p></section>
+{% else %}
 <form method="post" action="{{ url_for('pages.notes') }}" class="card note-new">
   <div class="note-new-head">
     <h2><label for="note-text">Nieuwe notitie</label></h2>
@@ -23,7 +26,7 @@
   </div>
   {% if error %}<p class="panel-message" role="alert">{{ error }}</p>{% endif %}
   {% if not subjects.projects and not subjects.students %}<p class="muted note-hint">Bij Over staan alleen studenten waarvan jij de coach bent, en hun projecten. Die zijn er nog niet: zet jezelf als coach bij Studenten of in het Overzicht.</p>{% endif %}
-  <textarea id="note-text" name="tekst" rows="5" placeholder="Wat wil je onthouden? Markdown mag: **vet**, *cursief*, - opsomming.">{{ new_text }}</textarea>
+  <textarea id="note-text" name="tekst" rows="5" {% if chosen %}autofocus {% endif %}placeholder="Wat wil je onthouden? Markdown mag: **vet**, *cursief*, - opsomming.">{{ new_text }}</textarea>
   <div class="actions">
     <noscript><button class="button button-secondary" type="submit" formmethod="get" formnovalidate>Notities tonen</button></noscript>
     <button class="button button-primary" type="submit">Opslaan</button>
@@ -33,4 +36,5 @@
 <div id="note-list" class="note-list-area" aria-live="polite">
 {% include "_note_list.html" %}
 </div>
+{% endif %}
 {% endblock %}

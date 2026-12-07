@@ -5,7 +5,7 @@ from datetime import date
 
 from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, send_file, url_for
 
-from . import hide_names, student_edit, student_export
+from . import hide_names, notes as note_data, student_edit, student_export
 from .db import get_db
 from .export_pages import zip_name
 
@@ -29,7 +29,10 @@ def _panel(student_id: int, message: str | None = None, values: dict | None = No
     exports = _exports()
     status = exports.status(student_id)
     start, end, source = student_export.default_period(get_db(), student_id, date.today())
+    # Spec 058, F15: the days of the notes, so the panel can count those in the chosen period.
+    note_days = note_data.subject_days(get_db(), student_id) if note_data.enabled(get_db()) else []
     context = {
+        "note_days": note_days, "notes_checked": (values or {}).get("notities", "1") == "1",
         "student": student, "status": status, "message": message, "values": values or {},
         "start": start, "end": end, "source": source, "connected": bool(current_app.extensions["portflow"].token),
         "busy_with": exports.running_for(), "names_hidden": hide_names.is_on(),
@@ -52,6 +55,7 @@ def start(student_id: int):
     """F1: save a missing student number (spec 011) and start with the chosen period."""
     student = _student(student_id)
     values = {key: " ".join(request.form.get(key, "").split()) for key in ("van", "tot", "studentnummer")}
+    values["notities"] = request.form.get("notities", "")   # spec 058, F15: the tick "Notities meenemen"
     try:
         start_date, end_date = date.fromisoformat(values["van"]), date.fromisoformat(values["tot"])
     except ValueError:
@@ -68,7 +72,8 @@ def start(student_id: int):
     default_start, default_end, source = student_export.default_period(get_db(), student_id, date.today())
     if (start_date, end_date) != (default_start, default_end):
         source = "aangepast bij exporteren"
-    message = _exports().start(student_id, start_date, end_date, source)
+    notes = values["notities"] == "1" and note_data.enabled(get_db())
+    message = _exports().start(student_id, start_date, end_date, source, notes=notes)
     if request.headers.get("X-Requested-With") != "fetch" and message is None:
         return redirect(url_for("export.panel", student_id=student_id))
     return _panel(student_id, message, values)

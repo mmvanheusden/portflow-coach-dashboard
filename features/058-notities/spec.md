@@ -3,7 +3,7 @@
 **Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-07
 
-F1–F11 zijn gebouwd in PR #13 (branch `feature/notities`). F12–F17 zijn op 2026-12-07 toegevoegd en uitgewerkt, maar nog niet gebouwd. Er zijn geen open vragen meer die het bouwen blokkeren.
+F1–F11 zijn gebouwd in PR #13 (branch `feature/notities`), F12–F17 daarna. Alles is getest; de export is alleen met testgegevens nagekeken, nog niet met een echte zip.
 
 ## Doel
 
@@ -71,21 +71,21 @@ Gevraagd door de beheerder (2026-12-07):
 
 ### Notities in het Overzicht (nieuw)
 
-- [ ] **F12 – Pennetje per student.** In het Overzicht ([spec 001](../001-studentenoverzicht/spec.md)) staat in elke studentrij uiterst rechts een pennetje, in een eigen smalle kolom direct vóór de kolom met het oogje van Verbergen ([spec 019](../019-eenvoudige-start/spec.md), F4). Het pennetje heeft de tooltip "Notitie maken over {naam}". Een klik opent rechts het **zijpaneel "Nieuwe notitie"** (vraag 8), zoals bij feedback, evaluaties en Exporteren:
+- [x] **F12 – Pennetje per student.** In het Overzicht ([spec 001](../001-studentenoverzicht/spec.md)) staat in elke studentrij uiterst rechts een pennetje, in een eigen smalle kolom direct vóór de kolom met het oogje van Verbergen ([spec 019](../019-eenvoudige-start/spec.md), F4). Het pennetje heeft de tooltip "Notitie maken over {naam}". Een klik opent rechts het **zijpaneel "Nieuwe notitie"** (vraag 8), zoals bij feedback, evaluaties en Exporteren:
   - bovenaan "Over {naam}", vast (geen keuzelijst);
   - het invulvak (Markdown mag, F6) met de cursor erin, en de knoppen **Opslaan** en **Annuleren**;
   - daaronder de notities over de student, de nieuwste bovenaan, met datum en tekst (F3, F6, F7), en een link "Naar Notities" die de pagina Notities opent met deze student gekozen. Zonder notities: "Nog geen notities over {naam}".
 
-  Opslaan zonder tekst kan niet; het paneel zegt dat en blijft open. Na Opslaan sluit het paneel en blijf je op dezelfde plek in het Overzicht, met dezelfde filters. Annuleren, Escape of buiten het paneel klikken sluit het zonder op te slaan. Bewerken en verwijderen gebeurt op de pagina Notities.
+  Opslaan zonder tekst kan niet; het paneel zegt dat en blijft open. Na Opslaan sluit het paneel en blijf je op dezelfde plek in het Overzicht, met dezelfde filters. Annuleren, × of Escape sluit het zonder op te slaan, zoals elk zijpaneel. Bewerken en verwijderen gebeurt op de pagina Notities.
   - Het pennetje staat bij elke student in het Overzicht, ook bij studenten die je niet coacht (zie F11).
   - Of het pennetje laat zien dat er al notities zijn, hangt af van open vraag 10.
   - *Acceptatie:* in het Overzicht staat bij elke student een pennetje links van het oogje; met de muis erop staat "Notitie maken over Anna van Appel". Een klik opent het zijpaneel met "Over Anna van Appel" en haar eerdere notities; je typt, slaat op, het paneel sluit en je staat nog op dezelfde plek in het Overzicht. Op de pagina Notities staat de nieuwe notitie bij Anna.
-- [ ] **F13 – Pennetje per project.** Is het Overzicht gegroepeerd per project, dan staat in de kop van elke projectgroep een pennetje met de tooltip "Notitie maken over {project}". Een klik opent de pagina Notities met dat project bij Over gekozen, de notities erover eronder en de cursor in het invulvak. De groep "Zonder project" en groepen bij een andere groepering (semester, gilde, eigen kolom) hebben geen pennetje.
+- [x] **F13 – Pennetje per project.** Is het Overzicht gegroepeerd per project, dan staat in de kop van elke projectgroep een pennetje met de tooltip "Notitie maken over {project}". Een klik opent de pagina Notities met dat project bij Over gekozen, de notities erover eronder en de cursor in het invulvak. De groep "Zonder project" en groepen bij een andere groepering (semester, gilde, eigen kolom) hebben geen pennetje.
   - *Acceptatie:* in het Overzicht, gegroepeerd per project, klik je op het pennetje bij "02 Condor"; de pagina Notities opent met Condor bij Over en de eerdere Condor-notities eronder, en je kunt meteen typen.
 
 ### Notities op de studentpagina (nieuw)
 
-- [ ] **F14 – Vak Notities.** Op de studentpagina staat tussen **Voortgang** en **Openstaande evaluaties** een kaart **Notities** met twee delen:
+- [x] **F14 – Vak Notities.** Op de studentpagina staat tussen **Voortgang** en **Openstaande evaluaties** een kaart **Notities** met twee delen:
   - **Over {student}:** de notities over deze student;
   - **Over project {project}:** de notities over het project van de student. Heeft de student geen project, dan ontbreekt dit deel.
 
@@ -94,7 +94,7 @@ Gevraagd door de beheerder (2026-12-07):
 
 ### Notities in de export (nieuw)
 
-- [ ] **F15 – Export.** De export van één student ([spec 054](../054-student-exporteren/spec.md)) bevat de notities over de student en over zijn project, in dezelfde twee delen als F14:
+- [x] **F15 – Export.** De export van één student ([spec 054](../054-student-exporteren/spec.md)) bevat de notities over de student en over zijn project, in dezelfde twee delen als F14:
   - een pagina `notities.html` in de map van de zip, met een link ernaar op `index.html`;
   - de notities ook in `gegevens.json` (tekst, datum van maken en van aanpassen, waarover) en de pagina in `inhoud.csv`;
   - de opmaak als Markdown, zonder JavaScript (spec 054, F28).
@@ -110,9 +110,9 @@ Gevraagd door de beheerder (2026-12-07):
 
 ### Aan- en uitzetten (nieuw)
 
-- [ ] **F16 – Instelling.** Bij Instellingen staat in de groep **Weergave** ([spec 053](../053-instellingen-ordenen/spec.md), F5) een sectie **Notities**, na Semesterperiode, met een schakelaar "Notities gebruiken" en een knop Opslaan. Standaard staat hij **aan**, ook in een bestaande database. Samenvatting in de dichte kop (spec 053, F4): "Aan" of "Uit · 12 notities bewaard" (met het echte aantal; "Uit" als er geen zijn).
+- [x] **F16 – Instelling.** Bij Instellingen staat in de groep **Weergave** ([spec 053](../053-instellingen-ordenen/spec.md), F5) een sectie **Notities**, na Semesterperiode, met een schakelaar "Notities gebruiken" en een knop Opslaan. Standaard staat hij **aan**, ook in een bestaande database. Samenvatting in de dichte kop (spec 053, F4): "Aan" of "Uit · 12 notities bewaard" (met het echte aantal; "Uit" als er geen zijn).
   - *Acceptatie:* in een nieuwe database en in een bestaande database zonder deze instelling staat Notities aan; zet je hem uit en sla je op, dan toont de dichte kop "Uit · …".
-- [ ] **F17 – Uit is overal weg.** Staan notities uit, dan:
+- [x] **F17 – Uit is overal weg.** Staan notities uit, dan:
   - staat **Notities** niet in het menu (F1);
   - staan de pennetjes in het Overzicht er niet, ook niet de kolom ervoor (F12, F13);
   - staat de kaart Notities niet op de studentpagina (F14);
@@ -256,3 +256,4 @@ Gedrag dat niet uit de schetsen blijkt:
 - 2026-12-07 – uitgebreid op verzoek van de beheerder: F12–F13 (pennetjes in het Overzicht), F14 (kaart Notities op de studentpagina), F15 (export), F16–F17 (aan- en uitzetten bij Instellingen, standaard aan). F1, F6, F9, F10 en F11 daarop aangepast; Gebruikers rechtgezet (sprak F11 tegen). Open vragen 8–12 toegevoegd; vraag 5 herzien. Vragen 8 en 12 blokkeren F12 en F15
 - 2026-12-07 – vraag 8 beantwoord door de beheerder: het pennetje bij een student en de knop op de studentpagina openen een zijpaneel "Nieuwe notitie". F12 en F14 uitgewerkt, schets van het paneel toegevoegd. Alleen vraag 12 (export) blokkeert nog
 - 2026-12-07 – vraag 12 beantwoord door de beheerder: alleen notities uit de periode in de export, met een vinkje "Notities meenemen" dat standaard aan staat. F15 uitgewerkt. F12–F17 klaar om te bouwen; vragen 7, 9, 10 en 11 blokkeren niet
+- 2026-12-07 – PR #13 overgenomen (merge in main, lokaal). F12–F17 gebouwd: pennetjes en zijpaneel (`_note_panel.html`, `/notities/paneel`), kaart op de studentpagina (`_student_notes.html`), `notities.html` en `notities` in `gegevens.json` van de export met het vinkje in het exportpaneel, sectie Notities bij Instellingen (`notes.enabled`). Tests in `tests/test_notes_places.py`; in de browser nagekeken met een kopie van de eigen database (Overzicht, zijpaneel, studentpagina, exportpaneel, aan/uit). F12 aangepast: het zijpaneel sluit met Annuleren, × of Escape, zoals de andere zijpanelen (niet met een klik ernaast)

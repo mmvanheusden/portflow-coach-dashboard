@@ -32,7 +32,8 @@
       {% set group_items = pages|selectattr("group")|list %}
       <ul class="nav">
         {% for item in pages %}
-        {% if not item.group %}
+        {% if item.endpoint == "notes" and not notes_on %}{# spec 058, F17 #}
+        {% elif not item.group %}
         <li>{{ nav_link(item) }}</li>
         {% elif item is sameas group_items[0] %}
         {# Spec 002, F17: closed, except on a page inside the group. #}

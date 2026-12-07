@@ -240,8 +240,10 @@ class Exports:
         job = self.job
         return job["student_name"] if job and job["state"] == "running" else None
 
-    def start(self, student_id: int, start: date, end: date, source: str, today: date | None = None) -> str | None:
-        """F1-F3: start an export; returns a message (Dutch) when it cannot start."""
+    def start(self, student_id: int, start: date, end: date, source: str, today: date | None = None,
+              notes: bool = False) -> str | None:
+        """F1-F3: start an export; returns a message (Dutch) when it cannot start. `notes`: the notes
+        of the period go along (spec 058, F15)."""
         token = self.connection.token
         if not token:
             return "Eerst verbinden met Portflow."
@@ -272,7 +274,7 @@ class Exports:
                         "step": 0, "done": 0, "total": 0, "message": "", "summary": "", "missing": [], "counts": {},
                         "path": None}
         stop = self.stop_event
-        self.spawn(lambda: self._run(run, token, student_id, portfolios, start, end, source, today, stop))
+        self.spawn(lambda: self._run(run, token, student_id, portfolios, start, end, source, today, stop, notes))
         return None
 
     def stop(self) -> None:
@@ -303,7 +305,7 @@ class Exports:
         if self.job and self.job["run"] == run:
             self.job.update(values)
 
-    def _run(self, run, token, student_id, portfolio_ids, start, end, source, today, stop) -> None:
+    def _run(self, run, token, student_id, portfolio_ids, start, end, source, today, stop, notes=False) -> None:
         folder = Path(self.database).parent
         temp_db = folder / f"{TEMP_PREFIX}{run}.sqlite3"
         part = folder / f"{TEMP_PREFIX}{run}.zip.deel"
@@ -313,7 +315,8 @@ class Exports:
             snapshot = self._collect(run, token, student_id, portfolio_ids, start, end, temp_db, stop)
             snapshot.update(period={"start": start, "end": end, "source": source}, today=today,
                             made_at=self.now().astimezone(),
-                            made_by=getattr(self.connection, "user_name", None) or "onbekend")
+                            made_by=getattr(self.connection, "user_name", None) or "onbekend",
+                            notes=notes)   # spec 058, F15: the notes come from the copy of the own database
             counts = self._write(run, token, snapshot, part, stop)
             part.replace(target)
             self._set(run, state="done", path=str(target), counts=counts, missing=counts["missing_files"],

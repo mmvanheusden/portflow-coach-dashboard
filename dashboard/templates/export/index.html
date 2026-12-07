@@ -92,6 +92,10 @@
         </ul>
         <h3>Bewijsstukken en bestanden</h3>
         <p style="margin:0">{{ m.evidence|length }} bewijsstuk{{ "ken" if m.evidence|length != 1 }} in <span class="file">bewijsstukken/</span>, {{ m.summary().split(" · ")[0] }} in <span class="file">bestanden/</span>.</p>
+        {% if notes_page %}
+        <h3>Notities</h3>
+        <p style="margin:0"><a href="{{ href(notes_page) }}">Notities van de coach</a> <span class="muted">· {{ m.notes.count }} in deze periode</span></p>{# spec 058, F15 #}
+        {% endif %}
         <p class="muted small" style="margin:4px 0 0"><span class="file">inhoud.csv</span>: elk bestand met grootte en SHA-256 · <span class="file">gegevens.json</span>: alle gegevens, machineleesbaar.</p>
       </div>
     </div>

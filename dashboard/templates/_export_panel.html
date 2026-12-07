@@ -59,12 +59,22 @@
       <span class="export-hint">Nodig voor de naam van de zip. Het dashboard bewaart het bij de student.</span>
     </label>
     {% endif %}
+    {% if note_days %}
+    {# Spec 058, F15: only the notes made in the period; app.js counts again when the dates change. #}
+    {% set in_period = note_days|select("ge", values.van or start.isoformat())|select("le", values.tot or end.isoformat())|list|length %}
+    <label class="checkbox export-notes" data-note-days="{{ note_days|join(',') }}"{% if not in_period %} hidden{% endif %}>
+      <input type="checkbox" name="notities" value="1"{% if notes_checked %} checked{% endif %}>
+      Notities meenemen (<span data-note-count>{{ in_period }}</span>)
+      <span class="export-hint">Jouw notities over deze student en het project, gemaakt in deze periode.</span>
+    </label>
+    {% endif %}
     <div class="export-field">Naam van de zip
       <div class="export-name" data-export-name="{{ zip_example }}">{{ zip_example }}</div>
     </div>
     <div class="export-notice">
       <p>Het dashboard haalt alles van deze student in deze periode opnieuw op uit Portflow, met alle bestanden. Dat kan enkele minuten duren.</p>
-      <p>De zip bevat persoonsgegevens van de student. Bewaar en deel hem alleen zoals de HU dat voorschrijft.{% if names_hidden %} De export bevat de echte namen.{% endif %}</p>
+      <p>De zip bevat persoonsgegevens van de student. Bewaar en deel hem alleen zoals de HU dat voorschrijft.{% if names_hidden %} De export bevat de echte namen.{% endif %}
+        {% if note_days %}<span data-notes-warning{% if not (in_period and notes_checked) %} hidden{% endif %}>De zip bevat ook jouw notities over de student en het project.</span>{% endif %}</p>
     </div>
     <div class="export-actions">
       <button class="button button-primary" type="submit"{% if not connected or busy_with %} disabled{% endif %}>{{ icon("download") }}<span>Exporteren</span></button>

@@ -1056,6 +1056,73 @@
   });
 })();
 
+// Spec 058, F12, F14: a pencil (or "Nieuwe notitie") opens the side panel to write a note; saved,
+// the panel closes and the card on the student page shows the new note. Esc and × close it as
+// every side panel does.
+(() => {
+  const panel = document.getElementById("feedback-panel");
+  if (!panel) return;
+  const body = panel.querySelector(".side-panel-body");
+  const focus = () => body.querySelector("textarea")?.focus();
+  const show = (html) => { body.innerHTML = html; focus(); };
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-note-panel]");
+    if (!link) return;
+    event.preventDefault();
+    panel.querySelector("h2").textContent = "Nieuwe notitie";
+    body.textContent = "Laden…";
+    panel.hidden = false;
+    fetch(link.dataset.notePanel, { headers: { "X-Requested-With": "fetch" } })
+      .then((response) => (response.ok ? response.text() : Promise.reject(response.status)))
+      .then(show)
+      .catch(() => { location.href = link.href; });
+  });
+  document.addEventListener("submit", (event) => {
+    const form = event.target.closest("[data-note-panel-form]");
+    if (!form) return;
+    event.preventDefault();
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "fetch" } })
+      .then((response) => {
+        if (response.status === 400) return response.text().then(show);
+        if (!response.ok) return Promise.reject(response.status);
+        panel.hidden = true;
+        body.replaceChildren();
+        const card = document.querySelector("[data-notes-card]");
+        if (!card) return undefined;
+        return fetch(card.dataset.notesCard, { headers: { "X-Requested-With": "fetch" } })
+          .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+          .then((html) => { card.outerHTML = html; });
+      })
+      .catch(() => {
+        const message = Object.assign(document.createElement("p"), {
+          className: "panel-message", role: "alert", textContent: "Opslaan is niet gelukt; probeer het opnieuw." });
+        form.prepend(message);
+      });
+  });
+})();
+
+// Spec 058, F15: in the export panel, count the notes in the chosen period again when a date
+// changes; without notes in the period the tick is not shown. The warning follows the tick.
+(() => {
+  const update = (form) => {
+    const label = form.querySelector("[data-note-days]");
+    if (!label) return;
+    const from = form.elements.van?.value || "";
+    const to = form.elements.tot?.value || "";
+    const count = label.dataset.noteDays.split(",").filter((day) => day && day >= from && day <= to).length;
+    label.querySelector("[data-note-count]").textContent = count;
+    label.hidden = count === 0;
+    const warning = form.querySelector("[data-notes-warning]");
+    if (warning) warning.hidden = count === 0 || !form.elements.notities.checked;
+  };
+  const handle = (event) => {
+    const form = event.target.closest("[data-export-form]");
+    if (form && (event.target.type === "date" || event.target.name === "notities")) update(form);
+  };
+  document.addEventListener("input", handle);
+  document.addEventListener("change", handle);
+})();
+
 // Spec 058, F4: choosing at Over shows the notes about it at once, below the new note; what is
 // typed stays, because only the list is swapped.
 (() => {

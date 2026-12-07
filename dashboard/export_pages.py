@@ -15,7 +15,7 @@ from urllib.parse import quote
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup
 
-from . import evidence as evidence_data, feedback, overview, progress, semesters, student_guilds, timeline
+from . import evidence as evidence_data, feedback, markdown_text, notes as note_data, overview, progress, semesters, student_guilds, timeline
 from .evaluation_page import mentioned_ids
 from .evaluation_panel import _role as dashboard_role, _staff as dashboard_staff
 from .evidence_files import files_of
@@ -32,6 +32,7 @@ PORTFLOW_ROLES = {"coach": "coach", "teacher": "docent", "assessor": "beoordelaa
                   "student": "medestudent", "peer": "medestudent", "self": "zelfevaluatie"}
 LEVEL_CLASS = {"n0": "l-0", "n1": "l-1", "n2": "l-2", "grey": "l-grey", "na": "l-grey"}
 NOT_LINKED = "Niet gekoppeld aan een doel"
+NOTES_PAGE = "notities.html"   # spec 058, F15
 TEMPLATES = Path(__file__).resolve().parent / "templates" / "export"
 
 
@@ -117,6 +118,8 @@ class Model:
         self.staff = dashboard_staff(conn)
         self.row = next(r for r in overview.student_rows(conn, snapshot["today"]) if r["id"] == sid)
         self.student = self._student(student)
+        # Spec 058, F15: the notes made in the period, if the user chose to take them along.
+        self.notes = note_data.in_period(conn, sid, self.start, self.end) if snapshot.get("notes") else None
         self._goals()
         self._requests()
         self._entries()
@@ -438,6 +441,10 @@ class Model:
                                                                         check=self.check())
         for ev in self.evidence.values():
             yield ev["path"], env.get_template("evidence.html").render(common, **self._page("../", "Bewijsstukken"), ev=ev)
+        if self.notes:   # spec 058, F15
+            yield NOTES_PAGE, env.get_template("notes.html").render(
+                common, **self._page(""), notes=self.notes,
+                markdown=lambda text: markdown_text.to_html(text, line_breaks=True, heading="h4"))
 
     def _page(self, root: str, section: str = "") -> dict:
         """What every page needs: the way back, links relative to the page, and texts from Portflow
@@ -469,7 +476,7 @@ class Model:
         assessed = timeline.student_assessed_requests(conn, sid, self.start, self.end)
         in_period = [ev for ev in self.evidence.values() if ev["created"] and self.start <= ev["created"] <= self.end]
         asked = feedback._requests(conn, sid, self.start, self.end)
-        return {"row": self.row, "weeks": [w for w in weeks if w["blocks"]], "requests_open": requests_open,
+        return {"notes_page": NOTES_PAGE if self.notes else None, "row": self.row, "weeks": [w for w in weeks if w["blocks"]], "requests_open": requests_open,
                 "assessed": assessed, "evidence_in_period": in_period, "feedback_stats": feedback.summary(conn, sid, self.start, self.end),
                 "asked": asked, "check": self.check(), "missing": self.missing_files(),
                 "request_path": {r["id"]: r["path"] for r in self.requests.values()}}
@@ -503,6 +510,13 @@ class Model:
                                "gesprekken": [{k: v for k, v in t.items() if k != "day"} for t in ev["threads"]]}
                               for ev in self.evidence.values()],
         }
+        if self.notes:   # spec 058, F15
+            def notes_of(part):
+                return [{"tekst": n["text"], "gemaakt": n["created_at"], "aangepast": n["updated_at"]} for n in part["notes"]]
+            result["notities"] = {"student": notes_of(self.notes), "pagina": NOTES_PAGE}
+            if self.notes["project"]:
+                result["notities"]["project"] = {"naam": self.notes["project"]["label"],
+                                                 "notities": notes_of(self.notes["project"])}
         return scrub(result)
 
 

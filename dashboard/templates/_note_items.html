@@ -1,0 +1,11 @@
+{# Spec 058, F12, F14: notes to read (no buttons), newest first; editing is on the page Notities. #}
+{% macro note_items(notes) %}
+<ul class="note-items">
+  {% for n in notes %}
+  <li>
+    <span class="muted note-date">{{ n.created }}{% if n.updated %} · aangepast op {{ n.updated }}{% endif %}</span>
+    <div class="note-text">{{ n.text|markdown }}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}

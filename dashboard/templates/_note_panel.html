@@ -1,0 +1,21 @@
+{# Spec 058, F12: the side panel "Nieuwe notitie" about one student (or project); app.js puts it
+   in the side panel and sends the form. Below it the earlier notes, to read. #}
+{% from "_note_items.html" import note_items %}
+<form method="post" action="{{ url_for('pages.note_panel_save') }}" class="note-panel-form" data-note-panel-form>
+  <p class="note-panel-subject"><strong>Over {{ label }}</strong></p>
+  <input type="hidden" name="over" value="{{ key }}">
+  {% if error %}<p class="panel-message" role="alert">{{ error }}</p>{% endif %}
+  <textarea name="tekst" rows="6" aria-label="Tekst van de notitie over {{ label }}"
+            placeholder="Wat wil je onthouden? Markdown mag: **vet**, *cursief*, - opsomming.">{{ text }}</textarea>
+  <div class="actions">
+    <button class="button button-secondary" type="button" data-close-panel>Annuleren</button>
+    <button class="button button-primary" type="submit">Opslaan</button>
+  </div>
+</form>
+<div class="note-panel-earlier">
+  <div class="note-part-head">
+    <h3>Eerdere notities</h3>
+    <a href="{{ url_for('pages.notes', over=key) }}">Naar Notities ›</a>
+  </div>
+  {% if notes %}{{ note_items(notes) }}{% else %}<p class="muted">Nog geen notities over {{ label }}.</p>{% endif %}
+</div>

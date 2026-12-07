@@ -1,8 +1,8 @@
 """A small, safe Markdown-to-HTML converter, without a dependency.
 
-Used for the release notes (spec 020, R6) and the AI advice (spec 054). All text is escaped first;
-only the supported formatting becomes HTML, so a model or a release note cannot put HTML, scripts or
-links in the page. Anything else (tables, quotes, links) stays readable as plain text.
+Used for the notes (spec 058, F6): on the page Notities, on the student page and in the export.
+All text is escaped first; only the supported formatting becomes HTML, so a note cannot put HTML,
+scripts or links in the page. Anything else (tables, quotes, links) stays readable as plain text.
 """
 
 import re

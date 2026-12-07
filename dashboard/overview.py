@@ -486,8 +486,9 @@ def group_rows(rows: list[dict], grouping: str, column_items: dict[str, dict] | 
         return [{"title": None, "full_name": "", "colour": "", "rows": sorted(rows, key=lambda r: r["name"].casefold())}] if rows else []
     groups: dict[tuple, dict] = {}
 
-    def put(key, title, full_name, colour, row):
-        group = groups.setdefault(key, {"title": title, "full_name": full_name, "colour": colour, "rows": []})
+    def put(key, title, full_name, colour, row, squad_id=None):
+        group = groups.setdefault(key, {"title": title, "full_name": full_name, "colour": colour, "rows": [],
+                                        "squad_id": squad_id})   # spec 058, F13: a project group gets a pencil
         group["rows"].append(row)
 
     def missing(row, title):
@@ -526,7 +527,8 @@ def group_rows(rows: list[dict], grouping: str, column_items: dict[str, dict] | 
                 # Spec 001, F16: a project whose name is in brackets, such as "(Gestopt)", comes
                 # after the ordinary projects, before "(Stage)".
                 bracketed = is_bracketed(row["squad_name"])
-                put(("1y" if bracketed else 1, row["squad_sort"].casefold()), row["squad"], "", "#909DB9", row)   # spec 012: no project colours
+                put(("1y" if bracketed else 1, row["squad_sort"].casefold()), row["squad"], "", "#909DB9", row,
+                    squad_id=row["squad_id"])   # spec 012: no project colours
             elif row["stage_without_project"]:   # spec 025, F5: after the projects, before "Zonder project"
                 put(("1z", ""), "(Stage)", "", "#B9BFBB", row)
             else:

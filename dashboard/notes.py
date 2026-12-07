@@ -5,11 +5,37 @@ A note is about exactly one subject. In forms and links the subject is a key: "s
 """
 
 import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from . import projects, staff
 
 STUDENT, PROJECT = "student", "project"
+S_ENABLED = "notes_enabled"   # F16: "0" is off; no value (or anything else) is on
+
+
+def enabled(conn: sqlite3.Connection) -> bool:
+    """F16, F17: whether notes are on; the one place that decides it."""
+    row = conn.execute("SELECT value FROM settings WHERE key = ?", (S_ENABLED,)).fetchone()
+    return not (row and row["value"] == "0")
+
+
+def set_enabled(conn: sqlite3.Connection, on: bool) -> None:
+    with conn:
+        conn.execute("INSERT INTO settings (key, value) VALUES (?, ?) "
+                     "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (S_ENABLED, "1" if on else "0"))
+
+
+def count_all(conn: sqlite3.Connection) -> int:
+    """F16: for the summary "Uit · 12 notities bewaard"."""
+    return conn.execute("SELECT COUNT(*) FROM notes").fetchone()[0]
+
+
+def settings_summary(conn: sqlite3.Connection) -> str:
+    """F16: the line in the closed section Notities at Instellingen."""
+    if enabled(conn):
+        return "Aan"
+    count = count_all(conn)
+    return f"Uit · {count} notitie{'s' if count != 1 else ''} bewaard" if count else "Uit"
 
 
 def subject_key(kind: str, subject_id: int) -> str:
@@ -130,3 +156,53 @@ def about(conn: sqlite3.Connection, key: str) -> list[dict]:
 def count_for_project(conn: sqlite3.Connection, squad_id: int) -> int:
     """F9: how many notes go with a project when it is deleted."""
     return conn.execute("SELECT COUNT(*) FROM notes WHERE squad_id = ?", (squad_id,)).fetchone()[0]
+
+
+def for_student(conn: sqlite3.Connection, student_id: int) -> dict | None:
+    """F14: the notes about one student and about the student's project, for the card on the
+    student page; None if the student does not exist."""
+    student = conn.execute("SELECT id, name, squad_id FROM students WHERE id = ?", (student_id,)).fetchone()
+    if student is None:
+        return None
+    key = subject_key(STUDENT, student_id)
+    result = {"student_id": student_id, "key": key, "label": student["name"], "notes": about(conn, key), "project": None}
+    if student["squad_id"] is not None:
+        project_key = subject_key(PROJECT, student["squad_id"])
+        result["project"] = {"key": project_key, "label": subject_label(conn, project_key),
+                             "notes": about(conn, project_key)}
+    return result
+
+
+def _local_day(value: str) -> date:
+    return datetime.fromisoformat(value).astimezone().date()
+
+
+def subject_days(conn: sqlite3.Connection, student_id: int) -> list[str]:
+    """F15: the local days (ISO) on which the notes about this student and the student's project
+    were made; the export panel counts the notes in the chosen period with them."""
+    rows = conn.execute("SELECT n.created_at FROM notes n JOIN students s ON s.id = ? "
+                        "WHERE n.student_id = s.id OR (s.squad_id IS NOT NULL AND n.squad_id = s.squad_id)",
+                        (student_id,)).fetchall()
+    return sorted(_local_day(r["created_at"]).isoformat() for r in rows)
+
+
+def in_period(conn: sqlite3.Connection, student_id: int, start: date, end: date) -> dict | None:
+    """F15: for the export, the notes about the student and the student's project that were made
+    in the period (the day of making counts, not of changing); None when there are none."""
+    found = for_student(conn, student_id)
+    if found is None:
+        return None
+
+    def keep(key: str) -> list[dict]:
+        kind, subject_id = parse_key(key)
+        rows = conn.execute(f"SELECT * FROM notes WHERE {_column(kind)} = ? ORDER BY created_at DESC, id DESC",
+                            (subject_id,)).fetchall()
+        return [{"text": r["text"], "created": _shown(r["created_at"]), "updated": _shown(r["updated_at"]),
+                 "created_at": r["created_at"], "updated_at": r["updated_at"]}
+                for r in rows if start <= _local_day(r["created_at"]) <= end]
+
+    found["notes"] = keep(found["key"])
+    if found["project"]:
+        found["project"]["notes"] = keep(found["project"]["key"])
+    found["count"] = len(found["notes"]) + (len(found["project"]["notes"]) if found["project"] else 0)
+    return found if found["count"] else None

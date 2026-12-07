@@ -1445,3 +1445,23 @@ tbody td .icon-button, tbody td select { vertical-align: middle; }
 .note-text > :first-child { margin-top: 0; }
 .note-text > :last-child { margin-bottom: 0; }
 .note-text h4 { margin: 12px 0 4px; font-size: 14px; }
+/* Spec 058, F12-F14: the pencils in the Overzicht, the side panel and the card on the student page */
+.col-note { width: 32px; text-align: center; }
+.overview-table .col-note .icon-button { width: 24px; height: 24px; }
+.overview-table .col-note .icon-button .icon { width: 16px; height: 16px; }
+.group-header .group-note { float: right; width: 24px; height: 24px; margin: -3px 0 -3px 8px; }
+.group-header .group-note .icon { width: 16px; height: 16px; }
+.note-panel-form { display: grid; gap: 10px; }
+.note-panel-form textarea { width: 100%; box-sizing: border-box; resize: vertical; padding: 8px 10px; font: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--card); color: var(--text); }
+.note-panel-form .actions { justify-content: flex-end; margin-top: 0; }
+.note-panel-subject { margin: 0; }
+.note-panel-earlier { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
+.note-part + .note-part { margin-top: 16px; }
+.note-part-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.note-part-head h3 { margin: 0 0 6px; font-size: 14px; }
+.note-part-head a { font-size: 13px; }
+.note-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.note-items li { display: grid; gap: 2px; }
+.note-date { font-size: 13px; }
+.note-items .note-text { margin-top: 0; }

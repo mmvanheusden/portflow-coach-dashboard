@@ -1,0 +1,27 @@
+{# Spec 058, F14: the notes about this student and about the student's project; app.js replaces
+   the card after a note is saved in the side panel. #}
+{% from "_icons.html" import icon %}
+{% from "_note_items.html" import note_items %}
+<section class="card student-notes" id="student-notes" aria-labelledby="student-notes-title"
+         data-notes-card="{{ url_for('pages.student_notes', student_id=student_notes.student_id) }}">
+  <div class="timeline-head">
+    <h2 id="student-notes-title">Notities</h2>
+    <div class="head-actions">
+      <a class="button button-secondary" href="{{ url_for('pages.notes', over=student_notes.key) }}"
+         data-note-panel="{{ url_for('pages.note_panel', over=student_notes.key) }}">{{ icon("pencil") }}<span>Nieuwe notitie</span></a>
+    </div>
+  </div>
+  {% for part in [{"title": "Over " ~ student_notes.label, "key": student_notes.key, "notes": student_notes.notes,
+                   "empty": "Nog geen notities over " ~ student_notes.label ~ "."}]
+                 + ([{"title": "Over project " ~ student_notes.project.label, "key": student_notes.project.key,
+                      "notes": student_notes.project.notes, "empty": "Nog geen notities over dit project."}]
+                    if student_notes.project else []) %}
+  <div class="note-part">
+    <div class="note-part-head">
+      <h3>{{ part.title }}</h3>
+      <a href="{{ url_for('pages.notes', over=part.key) }}">Naar Notities ›</a>
+    </div>
+    {% if part.notes %}{{ note_items(part.notes) }}{% else %}<p class="muted">{{ part.empty }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
