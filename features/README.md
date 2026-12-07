@@ -122,6 +122,7 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 | 052 | [Te beoordelen door collega](052-te-beoordelen-door-collega/spec.md) | `klaar` |
 | 053 | [Instellingen ordenen: inklapbare secties](053-instellingen-ordenen/spec.md) | `klaar` |
 | 054 | [Volledige stand van één student exporteren](054-student-exporteren/spec.md) | `klaar` |
+| 058 | [Notities](058-notities/spec.md) | `in bouw` (gebouwd en getest; nog niet in de browser bekeken) |
 
 ## Kandidaten
 
