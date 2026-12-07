@@ -174,6 +174,28 @@ class TestStart(unittest.TestCase):
             sock.listen()
             self.assertFalse(port_is_free(sock.getsockname()[1]))
 
+    def test_output_to_a_file_survives_windows_encoding(self):  # spec 020, U8 (melding 2026-12-07)
+        """Started by the updater, output goes to dashboard.log; on Windows Python then writes cp1252,
+        which has no '→'. Simulated here with PYTHONIOENCODING=cp1252."""
+        import os
+        import subprocess
+        import sys
+
+        root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "dashboard.log"
+            env = {key: value for key, value in os.environ.items() if key != "PYTHONUTF8"}
+            env["PYTHONIOENCODING"] = "cp1252"
+            code = ("from pathlib import Path; import sys, app; app.log_without_terminal(Path(sys.argv[1])); "
+                    "print('  \\u2192 http://127.0.0.1:5050'); print('fout \\u2192', file=sys.stderr)")
+            with open(log_path, "wb") as log:
+                done = subprocess.run([sys.executable, "-c", code, tmp], cwd=root, env=env,
+                                      stdout=log, stderr=log, timeout=60)
+            output = log_path.read_bytes().decode("utf-8")
+        self.assertEqual(done.returncode, 0, output)
+        self.assertIn("  → http://127.0.0.1:5050", output)
+        self.assertIn("fout →", output)
+
 
 if __name__ == "__main__":
     unittest.main()

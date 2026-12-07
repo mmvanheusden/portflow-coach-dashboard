@@ -56,12 +56,22 @@ def running_dashboard(port: int, host: str = HOST) -> bool:
 
 
 def log_without_terminal(data_dir: Path) -> None:
-    """Started from the shortcut (pythonw on Windows) there is no terminal: write to a log file."""
+    """Started from the shortcut (pythonw on Windows) there is no terminal: write to a log file.
+
+    Output that goes to a file (for instance dashboard.log when the updater starts the dashboard)
+    gets the system encoding, on Windows cp1252, which cannot write characters such as '→'.
+    So the output is always written as UTF-8, and a character that still fails becomes '?'.
+    """
     if sys.stdout is None or sys.stderr is None:
         data_dir.mkdir(parents=True, exist_ok=True)
         log = open(data_dir / "dashboard.log", "a", encoding="utf-8", buffering=1)
         sys.stdout = sys.stdout or log
         sys.stderr = sys.stderr or log
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass   # not a text stream that can be reconfigured; keep it as it is
 
 
 def database_from_option(value: str) -> Path | None:

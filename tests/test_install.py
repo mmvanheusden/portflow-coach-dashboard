@@ -490,6 +490,13 @@ class TestSwap(TempCase):   # U3, second half
         with mock.patch.object(update_swap.subprocess, "run", return_value=mock.Mock(stdout=output)):
             self.assertEqual(update_swap.installation_processes(self.root), [(4242, "chrome --user-data-dir=x")])
 
+    def test_dashboard_is_started_with_utf8_output(self):   # U8, melding 2026-12-07 ('→' in cp1252)
+        with mock.patch.object(update_swap.subprocess, "Popen") as popen:
+            update_swap.start_dashboard("python", self.root, 5097)
+        popen.call_args.kwargs["stdout"].close()
+        self.assertEqual(popen.call_args.kwargs["env"]["PYTHONUTF8"], "1")
+        self.assertIn("PATH", popen.call_args.kwargs["env"])   # the rest of the environment stays
+
     def test_sync_runs_uv_in_the_app_folder(self):
         uv = self.dir / ("uv.bat" if os.name == "nt" else "uv")
         uv.write_text("@exit /b 0" if os.name == "nt" else "#!/bin/sh\nexit 0\n")

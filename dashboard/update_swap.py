@@ -138,12 +138,14 @@ def start_dashboard(python: str, root: Path, port: int) -> subprocess.Popen:
     log(f"starten: {python} {root / 'app' / 'app.py'} --port {port}")
     log_file = open(root / "data" / "dashboard.log", "ab")
     command = [python, str(root / "app" / "app.py"), "--no-browser", "--port", str(port)]
+    # Output goes to a file; without this Python on Windows writes it as cp1252 and stops at '→'.
+    env = {**os.environ, "PYTHONUTF8": "1"}
     if os.name == "nt":
         flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
         return subprocess.Popen(command, cwd=root / "app", creationflags=flags, stdout=log_file, stderr=log_file,
-                                close_fds=True)
+                                close_fds=True, env=env)
     return subprocess.Popen(command, cwd=root / "app", start_new_session=True, stdout=log_file, stderr=log_file,
-                            close_fds=True)
+                            close_fds=True, env=env)
 
 
 def dashboard_answers(port: int) -> bool:
