@@ -356,6 +356,7 @@ class TestZip(ExportCase):
         self.assertEqual(self.conn.execute("SELECT value FROM settings WHERE key = 'portflow_token'").fetchone()[0], TOKEN)
         folder = Path(self.db_path).parent
         self.assertEqual([p.name for p in folder.glob("export-tijdelijk-*") if not p.name.endswith(".zip")], [])
+        self.zip.close()   # Windows cannot remove a file that is still open
         self.exports.discard()
         self.assertEqual(list(folder.glob("export-tijdelijk-*")), [])
 
