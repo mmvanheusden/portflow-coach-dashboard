@@ -171,9 +171,13 @@ class FakeConnection:
 class ExportCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        # Cleanups run last-in, first-out: the folder goes after the zip a test opened is closed
+        # (Windows cannot remove a file that is still open).
+        self.addCleanup(self.tmp.cleanup)
         self.db_path = str(Path(self.tmp.name) / "test.sqlite3")
         create_app(self.db_path)
         self.conn = sqlite3.connect(self.db_path)
+        self.addCleanup(self.conn.close)
         self.conn.row_factory = sqlite3.Row
         overview.save_semester_period(self.conn, START.isoformat(), END.isoformat())
         with self.conn:
@@ -186,10 +190,6 @@ class ExportCase(unittest.TestCase):
         self.api = FakeApi()
         self.exports = student_export.Exports(self.db_path, FakeConnection(), api=self.api, spawn=lambda f: f(),
                                               now=lambda: NOW, download=fake_download)
-
-    def tearDown(self):
-        self.conn.close()
-        self.tmp.cleanup()
 
     def run_export(self, start=START, end=END):
         message = self.exports.start(1, start, end, "semesterperiode", today=TODAY)
