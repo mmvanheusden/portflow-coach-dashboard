@@ -1,9 +1,9 @@
 # 058 – Notities
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-07
 
-F1–F11 zijn gebouwd in PR #13 (branch `feature/notities`), F12–F17 daarna. Alles is getest; de export is alleen met testgegevens nagekeken, nog niet met een echte zip.
+F1–F11 zijn gebouwd in PR #13 (branch `feature/notities`), F12–F17 daarna. Getest en goedgekeurd door de beheerder op 2026-12-07.
 
 ## Doel
 
@@ -257,3 +257,4 @@ Gedrag dat niet uit de schetsen blijkt:
 - 2026-12-07 – vraag 8 beantwoord door de beheerder: het pennetje bij een student en de knop op de studentpagina openen een zijpaneel "Nieuwe notitie". F12 en F14 uitgewerkt, schets van het paneel toegevoegd. Alleen vraag 12 (export) blokkeert nog
 - 2026-12-07 – vraag 12 beantwoord door de beheerder: alleen notities uit de periode in de export, met een vinkje "Notities meenemen" dat standaard aan staat. F15 uitgewerkt. F12–F17 klaar om te bouwen; vragen 7, 9, 10 en 11 blokkeren niet
 - 2026-12-07 – PR #13 overgenomen (merge in main, lokaal). F12–F17 gebouwd: pennetjes en zijpaneel (`_note_panel.html`, `/notities/paneel`), kaart op de studentpagina (`_student_notes.html`), `notities.html` en `notities` in `gegevens.json` van de export met het vinkje in het exportpaneel, sectie Notities bij Instellingen (`notes.enabled`). Tests in `tests/test_notes_places.py`; in de browser nagekeken met een kopie van de eigen database (Overzicht, zijpaneel, studentpagina, exportpaneel, aan/uit). F12 aangepast: het zijpaneel sluit met Annuleren, × of Escape, zoals de andere zijpanelen (niet met een klik ernaast)
+- 2026-12-07 – door de beheerder getest en goedgekeurd, ook de export. Status klaar. Open vragen 7, 9, 10 en 11 blijven staan voor later
