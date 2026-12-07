@@ -1,0 +1,16 @@
+{# Spec 020, U9: install the newest version by hand (the install line, I6) when updating does not work.
+   Parameters: manual (updates.INSTALL_LINES: Windows, then macOS), intro,
+   after_failure (hidden until app.js sees the update failed). #}
+{% if manual %}
+<div class="manual-install"{% if after_failure %} data-manual-install-after-failure hidden{% endif %}>
+  <p>{{ intro }} Je gegevens blijven staan.</p>
+  {% for item in manual %}
+  <p><strong>{{ item.system }}:</strong> open <em>{{ item.app }}</em> ({{ item.open }}), plak deze regel en druk op Enter:</p>
+  <div class="manual-install-line">
+    <code data-copy-source>{{ item.line }}</code>
+    <button class="button button-secondary" type="button" data-copy-line>Kopiëren</button>
+    <span class="ai-ok" data-copy-done hidden role="status">✓ Gekopieerd</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

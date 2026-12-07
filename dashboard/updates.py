@@ -52,6 +52,17 @@ S_DISMISSED = "update_dismissed"  # U2: "Later" hides the bar until a newer vers
 S_LATEST = "update_latest"        # the last answer of GitHub (JSON)
 
 
+DOWNLOAD_URL = f"https://github.com/{REPOSITORY}/releases/latest/download"
+# U9: the install lines, the same as in install/release-installatie.md (a test checks that).
+# The update page shows both, Windows first, each with its own Copy button.
+INSTALL_LINES = [
+    {"system": "Windows", "app": "PowerShell", "open": "Startmenu, typ \"PowerShell\"",
+     "line": f"irm {DOWNLOAD_URL}/install-windows.ps1 | iex"},
+    {"system": "macOS", "app": "Terminal", "open": "⌘-spatie, typ \"Terminal\"",
+     "line": f"curl -fsSL {DOWNLOAD_URL}/install-macos.sh | sh"},
+]
+
+
 def parse_version(text: str | None) -> tuple[int, int, int] | None:
     match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", (text or "").strip())
     return tuple(int(part) for part in match.groups()) if match else None

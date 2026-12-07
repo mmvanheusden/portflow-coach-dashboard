@@ -542,6 +542,44 @@ class TestPages(UpdaterCase):   # R1, U2, U4, I5
         self.updater.check_now()
         self.assertIn("Nu bijwerken", self.html("/"))
 
+    def test_install_lines_match_the_release_page_and_readme(self):   # U9: one source
+        for name in ("install/release-installatie.md", "README.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            for manual in updates.INSTALL_LINES:
+                self.assertIn(manual["line"], text, f"{manual['system']} in {name}")
+        self.assertEqual([m["app"] for m in updates.INSTALL_LINES], ["PowerShell", "Terminal"])
+
+    def updating_page(self):
+        (self.project / ".installed").write_text("{}", encoding="utf-8")
+        return self.html("/bijwerken?gestart=1")
+
+    def test_manual_install_after_a_failed_update(self):   # U9 acceptance
+        html = self.updating_page()
+        windows, mac = (manual["line"] for manual in updates.INSTALL_LINES)
+        # Hidden until app.js sees the failure, and once more in the "no answer for minutes" block.
+        self.assertIn("data-manual-install-after-failure hidden", html)
+        for line in (windows, mac):   # each in its own box with its own button
+            self.assertEqual(html.count(f"<code data-copy-source>{line}</code>\n"
+                                        "    <button class=\"button button-secondary\" type=\"button\" "
+                                        "data-copy-line>Kopiëren</button>"), 2)
+        self.assertLess(html.index(windows), html.index(mac))   # Windows first
+        self.assertIn("<strong>Windows:</strong> open <em>PowerShell</em>", html)
+        self.assertIn("<strong>macOS:</strong> open <em>Terminal</em>", html)
+        self.assertIn("Lukt bijwerken niet? Installeer de nieuwste versie dan met de installatieregel. "
+                      "Je gegevens blijven staan.", html)
+        self.assertIn("Opent het dashboard dan niet, of blijft bijwerken mislukken?", html)
+
+    def test_manual_install_shown_with_an_error(self):   # U9: every failure, also a failed download
+        self.updater.state.update(error="De download is mislukt.")
+        html = self.updating_page()
+        self.assertIn("De download is mislukt.", html)
+        for manual in updates.INSTALL_LINES:
+            self.assertIn(manual["line"], html)
+        self.assertNotIn("data-manual-install-after-failure", html)   # shown right away
+
+    def test_no_manual_install_in_a_checkout(self):   # U9, U5
+        self.assertNotIn("data-copy-source", self.html("/bijwerken?gestart=1"))
+
     def test_switch_checking_off(self):   # U4
         self.assertIn('name="controleren" value="1" checked', self.html("/instellingen"))
         self.client.post("/instellingen/versies", data={})

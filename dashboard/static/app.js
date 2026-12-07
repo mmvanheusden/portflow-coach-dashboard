@@ -627,6 +627,8 @@
       if (answer.update.error || failed) {
         step.textContent = failed ? answer.result.message : answer.update.error;
         box.querySelector("h2").textContent = "Bijwerken is niet gelukt";
+        const manual = box.querySelector("[data-manual-install-after-failure]");   // spec 020, U9
+        if (manual) manual.hidden = false;
         return;
       }
       if (answer.update.step) step.textContent = answer.update.step;
@@ -637,6 +639,24 @@
     window.setTimeout(poll, 2000);
   };
   window.setTimeout(poll, 1500);
+
+  // Spec 020, U9: copy the install line. Works without the dashboard answering (the page is already loaded).
+  box.querySelectorAll("[data-copy-line]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const line = button.parentElement.querySelector("[data-copy-source]").textContent;
+      const done = button.parentElement.querySelector("[data-copy-done]");
+      const shown = () => { done.hidden = false; window.setTimeout(() => { done.hidden = true; }, 3000); };
+      const fallback = () => {
+        const area = document.createElement("textarea");
+        area.value = line;
+        document.body.append(area);
+        area.select();
+        try { if (document.execCommand("copy")) shown(); } finally { area.remove(); }
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(line).then(shown, fallback);
+      else fallback();
+    });
+  });
 })();
 
 (() => {

@@ -1,7 +1,7 @@
 # 020 – Installatie, releases en bijwerken
 
 **Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
-**Laatst bijgewerkt:** 2026-11-30
+**Laatst bijgewerkt:** 2026-12-07
 
 ## Doel
 
@@ -137,6 +137,15 @@ Gevonden bij de installatie van v0.9.0 op een Mac met een ontwikkelomgeving (zie
   Het hulpscript komt uit de versie die al geïnstalleerd is. De controle werkt dus pas bij updates vanaf de eerste versie waarin hij zit, niet bij de update naar die versie.
   - *Acceptatie:* een nieuwe versie die bij het starten meteen stopt (bijvoorbeeld door een fout in de code), laat na het bijwerken de oude versie draaien, met de melding op de pagina, `app-mislukt` in de installatiemap en de fout van de nieuwe versie in `bijwerken.log`.
 
+- [x] **U9 – Handmatig bijwerken als het niet lukt.** Mislukt bijwerken, om welke reden ook (download, bezette map, pakketten, nieuwe versie start niet), dan staat op de pagina "Bijwerken…" onder de melding hoe je de nieuwste versie toch installeert: de installatieregel nog een keer uitvoeren (I6). Dat installatiescript stopt eerst zelf alle processen van de installatie, ruimt resten op (U7) en start het dashboard zoals de snelkoppeling. De pagina toont:
+  - een korte uitleg: "Lukt bijwerken niet? Installeer de nieuwste versie dan met de installatieregel. Je gegevens blijven staan.";
+  - de regels voor beide systemen, elk in een eigen vakje met een eigen knop **Kopiëren**: eerst Windows (in *PowerShell*), dan macOS (in *Terminal*), elk met waar je hem plakt; dezelfde regels als in [`install/release-installatie.md`](../../install/release-installatie.md) (één bron in de code).
+
+  Hetzelfde staat in het blok "Het dashboard reageert al een paar minuten niet", als volgende stap na de snelkoppeling: opent het dashboard dan niet, of blijft bijwerken mislukken, dan de installatieregel.
+
+  Net als bij U8 komt de pagina die de melding toont uit de versie die al geïnstalleerd is: U9 werkt pas bij updates vanaf de eerste versie waarin hij zit.
+  - *Acceptatie:* een update op Windows die mislukt met "De nieuwe versie startte niet", toont daaronder de uitleg, de PowerShell-regel en de Terminal-regel, elk met een eigen Kopiëren. Elke knop zet precies zijn eigen regel op het klembord. Een mislukte download toont hetzelfde.
+
 ### Beta-versie installeren
 
 Voor wie een wijziging wil proberen die nog geen release is (bijvoorbeeld een coach die een fout heeft gemeld, of een tester). De commits zijn niet getest door de workflow van R2; daarom staat er een waarschuwing en een reservekopie.
@@ -204,6 +213,10 @@ Geen eigen ontwerp. De updatebalk lijkt op de demobanner ([design-system.md](../
 - [x] **Updatebalk bij een beta (B7).** Akkoord (2026-11-22): draait er een beta, dan vergelijkt de balk (U2) zoals altijd het versienummer met de nieuwste release; is er geen nieuwere release, dan blijft de balk weg en blijft de beta staan. Een beta op een hoger versienummer dan de nieuwste release geeft dus geen melding.
 - [x] **Reservekopie en `bestanden/` (B8).** De map `bestanden/` komt niet in de reservekopie (2026-11-22): de bestanden zijn altijd opnieuw uit Portflow te halen. Daarmee vervalt ook de vraag over de grootte en de naam van een kopie van die map.
 
+- [x] **Handmatig bijwerken (U9): bij welke fouten?** Bij elke mislukte update (2026-12-07): de installatieregel helpt bij al die gevallen, behalve zonder internet.
+- [x] **Handmatig bijwerken (U9): ook als het dashboard wegblijft?** Ja (2026-12-07), in het blok "Het dashboard reageert al een paar minuten niet", als volgende stap na de snelkoppeling. Dat was de situatie bij de melding van 2026-12-07.
+- [x] **Handmatig bijwerken (U9): regel of link?** De regel met Kopiëren (2026-12-07); de gebruiker hoeft niets op te zoeken. Na het bouwen aangepast door de gebruiker: beide regels (Windows en macOS), elk in een eigen vakje met een eigen Kopiëren.
+
 ## Logboek
 
 - 2026-11-11 – spec aangemaakt als idee. De gebruiker wil vier manieren van installeren, zichtbaar bij Releases op GitHub; installeren met één terminalopdracht is een goede optie die later wordt uitgewerkt.
@@ -241,3 +254,7 @@ Geen eigen ontwerp. De updatebalk lijkt op de demobanner ([design-system.md](../
 - 2026-11-30 – spec 045: I2.1 controleert op Chrome, Edge of Firefox in plaats van alleen Chrome; bij een eerste installatie twee vragen over de browsers (`browserkeuze.json`); het opruimen van vergrendelingen en het stoppen van processen geldt voor alle inlogbrowsers
 - 2026-11-30 – I13 opgelost met PR #6 (tokencontrole via `GET /capabilities`); bevestigd door de gebruiker. Status klaar. Nog niet geprobeerd: een echte beta-installatie (B1–B8) en U8 op een echte installatie en op Windows
 - 2026-12-07 – gemeld door een collega op Windows: bijwerken mislukte met "De nieuwe versie startte niet" (U8 zette de oude versie terug, zoals bedoeld). Oorzaak: het hulpscript start het dashboard met de uitvoer naar `dashboard.log`; Python schrijft die op Windows dan als cp1252, en de regel `print(f"  → {url}")` in `app.py` stopte met een `UnicodeEncodeError`. Starten via de snelkoppeling (`pythonw`, geen uitvoer) liep wel goed, via `log_without_terminal` in UTF-8. Ook de teruggezette oude versie stopt om die reden, dus na de mislukte update draaide er geen dashboard; de snelkoppeling start het weer. Waarschijnlijk was dit ook de oorzaak van de melding van 2026-11-30. Hersteld op twee plekken: `app.py` zet de uitvoer altijd op UTF-8 (`reconfigure`, onbekende tekens worden `?`); dit werkt al bij de eerstvolgende update, omdat het oude hulpscript de nieuwe `app.py` start. En `update_swap.py` start het dashboard met `PYTHONUTF8=1`; dat werkt pas vanaf de update ná de versie die het bevat (het hulpscript van de geïnstalleerde versie draait). Tests in `tests/test_app.py` (Windows-codering nagebootst met `PYTHONIOENCODING=cp1252`; faalt zonder de reparatie met dezelfde fout) en `tests/test_install.py`. Nog niet op een echte Windows-installatie geprobeerd
+- 2026-12-07 – U9 toegevoegd op verzoek van de gebruiker, na de melding van die dag: wanneer bijwerken mislukt, toont de pagina hoe je de nieuwste versie met de installatieregel installeert (I6). Drie open vragen; nog niet gebouwd
+- 2026-12-07 – open vragen van U9 beantwoord door de gebruiker: bij elke mislukte update, ook in het blok "reageert al een paar minuten niet", en de regel met Kopiëren. Status uitgewerkt (U9 nog niet gebouwd)
+- 2026-12-07 – U9 gebouwd: de installatieregels staan op één plek in de code (`updates.INSTALL_LINES`, `install_line`); een test controleert dat ze gelijk zijn aan die in `install/release-installatie.md` en de README. Het blok staat in `_manual_install.html` en komt op de pagina "Bijwerken…" op drie plekken: zichtbaar bij een fout van de app zelf (bijvoorbeeld een mislukte download), verborgen tot `app.js` ziet dat het hulpscript faalde, en in het blok "reageert al een paar minuten niet". Alleen de regel voor het eigen systeem; op een systeem zonder installatiescript (Linux) of in een git-checkout geen blok. Kopiëren werkt ook als het dashboard niet antwoordt. Tests in `tests/test_install.py`; in de browser bekeken met een nagebootste mislukte update op Windows (blok verschijnt, Kopiëren toont "Gekopieerd"). Werkt pas bij updates vanaf de versie die U9 bevat
+- 2026-12-07 – U9 aangepast op verzoek van de gebruiker: de pagina toont niet alleen de regel voor het eigen systeem, maar beide regels, elk in een eigen vakje met een eigen Kopiëren (eerst Windows, dan macOS). `updates.INSTALL_LINES` is nu een lijst; `install_line` vervalt. Tests aangepast

@@ -335,6 +335,12 @@ a { color: inherit; }
 .panel-details dt { color: var(--text-muted); }
 .panel-details dd { margin: 0; font-weight: 600; }
 .panel-message { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-small); background: #fbf5f2; color: #8e5a49; }
+/* Spec 020, U9: the install line to copy when updating does not work. */
+.manual-install { margin-top: 12px; }
+.manual-install p { margin: 0 0 6px; }
+.manual-install-line + p { margin-top: 12px; }
+.manual-install-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.manual-install-line code { flex: 1 1 320px; min-width: 0; padding: 8px 10px; border-radius: var(--radius-small); background: var(--page); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); overflow-wrap: anywhere; user-select: all; }
 .portflow-panel .actions, .portflow-settings .actions { margin-top: 16px; flex-wrap: wrap; }
 
 .paste { margin-top: 16px; font-size: 14px; }
