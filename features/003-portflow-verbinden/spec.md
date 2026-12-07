@@ -1,7 +1,7 @@
 # 003 – Portflow verbinden
 
-**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
-**Laatst bijgewerkt:** 2026-11-30
+**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Laatst bijgewerkt:** 2026-12-07
 
 ## Doel
 
@@ -92,6 +92,20 @@ Inspiratie: de console-app ([`docs/portflow-console-app.py`](../../docs/portflow
 - [ ] **F17 – Browserprofiel in gebruik.** Staat er nog een app-browservenster open (het profiel is vergrendeld), dan meldt de app: "Er staat nog een inlogvenster open. Sluit dat en probeer opnieuw."
   - *Acceptatie:* een tweede poging terwijl het profiel vergrendeld is, geeft deze melding.
 
+### Inlogvenster vooraan
+
+Aanleiding: [issue #9](https://github.com/petersnoek-hu/portflow-coach-dashboard/issues/9). Het inlogvenster verdwijnt soms achter andere vensters. De app draait als onzichtbaar achtergrondproces (Windows: `pythonw`, macOS: `nohup` vanuit de launcher). Daarom mag het venster van het besturingssysteem niet altijd naar voren komen. Zie *Onderzoek* hieronder.
+
+- [ ] **F18 – Inlogvenster naar voren.** *(Gebouwd; op Windows nog te testen door Hans.)* Opent de app het inlogvenster (F1, F6, F7, F9), ook bij het automatisch verversen (F7), dan zorgt hij dat het venster bovenop de andere vensters staat, in alle drie de inlogbrowsers (Chrome, Edge, Firefox; [spec 045](../045-browserkeuze/spec.md)):
+  - **Windows:** de app zet het nieuwe venster kort op "altijd bovenop" en daarna weer terug. Het venster neemt de toetsenbordfocus niet over. Daarnaast knippert de knop in de taakbalk.
+  - **macOS:** de app maakt het programma van het inlogvenster het voorste programma via System Events (het eigen browserproces, herkend aan het procesnummer, niet de browser waarin de gebruiker het dashboard bekijkt). De eerste keer vraagt macOS om toestemming ("… wil System Events besturen"). Weigert de gebruiker, dan probeert de app het zonder System Events (dat lukt op macOS 14 en nieuwer niet altijd) en vraagt hij niet opnieuw; de toestemming is later te geven in Systeeminstellingen › Privacy en beveiliging › Automatisering.
+  - Lukt het naar voren halen niet, dan gaat het inloggen gewoon door, zonder foutmelding.
+  - *Acceptatie (Windows):* dashboard in een gemaximaliseerde browser, "Verbinden met Portflow" klikken → het inlogvenster staat zichtbaar boven de dashboardbrowser. Tien keer achter elkaar, met Chrome, Edge en Firefox.
+  - *Acceptatie (macOS):* hetzelfde, met de dashboardbrowser in een gewoon (niet schermvullend) venster. De eerste keer verschijnt de toestemmingsvraag; na "Sta toe" komt het venster naar voren, ook bij volgende keren zonder vraag.
+  - *Getest door:* Windows door Hans (beheerde HU-laptop), via een beta-versie ([spec 020](../020-installatie/spec.md), B1–B6). macOS door de gebruiker.
+- [x] **F19 – Uitleg als het venster zoek is.** Het paneel (F3) wijst de weg: "Log in in het {browser}-venster. Zie je het niet? Kijk in de taakbalk." (Windows) of "… Kijk in het Dock." (macOS). Dezelfde zin staat in de tooltip van de statusknop. De subtekst in de bovenbalk (F12) blijft kort ("Log in in het {browser}-venster"), omdat de knop lange tekst afkort.
+  - *Acceptatie:* tijdens het inloggen toont het paneel de zin met het woord dat bij het besturingssysteem van de computer hoort waarop de app draait; de subtekst in de bovenbalk is niet langer geworden.
+
 ### Buiten scope
 
 - Gegevens ophalen en verversen (studenten, evaluaties): eigen spec
@@ -136,6 +150,14 @@ Schets van het paneel (bij "Verbonden"):
 - De toestanden uit F12 zijn één toestandsmachine op één plek, met tests voor elke overgang. De browser wordt in tests vervangen door een nepfunctie: geen echte Portflow-aanroepen in tests. Gebruik nep-JWT's met een zelfgekozen `exp`.
 - `app.js` (het eerste JavaScript) doet alleen het paneel en het live bijwerken; zonder JavaScript blijft de status zichtbaar (na herladen).
 - Het status-endpoint en de POST-acties vallen onder de bestaande controle op host en herkomst ([`dashboard/__init__.py`](../../dashboard/__init__.py)).
+- **F18 zonder nieuwe dependencies.** Windows: `ctypes` met `SetWindowPos` (`HWND_TOPMOST`, daarna `HWND_NOTOPMOST`, met `SWP_NOACTIVATE`) en `FlashWindowEx`. macOS: `osascript` (zit in macOS). Het naar voren halen staat in één eigen functie per besturingssysteem, die in tests vervangen wordt door een nepfunctie.
+- **Het venster vinden.** Windows: de app vergelijkt de zichtbare vensters vóór en na het starten en neemt het nieuwe browservenster (klasse `Chrome_WidgetWin_1` of `MozillaWindowClass`). Dat geldt ook voor Firefox, omdat `firefox.exe` op Windows via een tussenproces start en het procesnummer dus niet dat van het venster is. macOS: bij Firefox het procesnummer van het gestarte proces, bij Chrome en Edge het procesnummer uit de koppeling `SingletonLock` in het profiel (`<computernaam>-<procesnummer>`).
+- Alles staat in [`dashboard/window_front.py`](../../dashboard/window_front.py), draait in een eigen thread, stopt zodra het inloggen klaar is en geeft nooit een fout door.
+
+### Onderzoek (2026-12-07)
+
+- **Windows** laat een proces alleen een venster naar voren halen als dat proces zelf vooraan staat of de laatste invoer van de gebruiker kreeg. Anders knippert alleen de taakbalkknop ([Microsoft: SetForegroundWindow](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setforegroundwindow)). De gebruiker klikt in de dashboardbrowser, maar het venster komt van `pythonw`. Dat verklaart het issue. `page.bring_to_front()` van Playwright loopt tegen dezelfde regel aan. De stapelvolgorde aanpassen met "altijd bovenop" valt niet onder die regel, omdat het venster de focus niet overneemt; of dat op een beheerde HU-laptop werkt, moet getest worden.
+- **macOS** activeert een nieuw gestart programma meestal vanzelf, daarom viel het daar minder op. Sinds macOS 14 mogen programma's elkaar niet meer zomaar activeren ("cooperative activation"); `NSRunningApplication.activate` met `ignoringOtherApps` werkt dan soms niet ([Apple](https://developer.apple.com/documentation/appkit/passing-control-from-one-app-to-another-with-cooperative-activation), [Apple-forum](https://developer.apple.com/forums/thread/739524)). Betrouwbaar is `System Events` (`set frontmost`), maar dat vraagt eenmalig toestemming van de gebruiker. Staat het dashboard schermvullend in een eigen Space, dan opent het inlogvenster in een andere Space.
 
 ## Open vragen
 
@@ -144,6 +166,9 @@ Schets van het paneel (bij "Verbonden"):
 - [x] Starten zonder token: het inlogvenster opent meteen.
 - [x] Verbinding verbreken: alleen het token; het browserprofiel blijft.
 - [x] Rollen bij de naam ("Coach · Gildemeester") horen bij de spec *Eerste start*, niet hier.
+- [x] **F18, macOS:** de app mag eenmalig om toestemming vragen voor System Events, zodat het naar voren halen altijd lukt (2026-12-07).
+- [x] **F18, verversen:** het venster komt ook naar voren bij het automatisch verversen (F7); anders verloopt de verbinding ongemerkt (2026-12-07).
+- [x] **F18, testen:** Hans test op Windows via een beta-versie; de gebruiker test op macOS (2026-12-07).
 
 ## Logboek
 
@@ -154,3 +179,6 @@ Schets van het paneel (bij "Verbonden"):
 - 2026-11-11 – op verzoek van de gebruiker staat het token nu in de database in plaats van in `.env` (F11, Data). Een bestaand token is eenmalig overgezet; `.env` is verwijderd
 - 2026-11-30 – de tokencontrole (F1, F5) gebruikt `GET /capabilities` in plaats van `GET /dashboard`: zonder `section_id` gaf `/dashboard` een `422`, waardoor een geldig token werd afgekeurd en het inloggen bleef wachten tot de time-out. Bijdrage van Asjer van Asten (PR #6). Gecontroleerd: een ongeldig token geeft `401`; een geldig token nog niet zelf getest.
 - 2026-11-30 – spec 045: "Chrome" in deze spec is voortaan de gekozen inlogbrowser (Chrome, Edge of Firefox), met een eigen profiel per browser; de teksten noemen die browser
+- 2026-12-07 – F18 (inlogvenster naar voren) en F19 (uitleg als het venster zoek is) toegevoegd naar aanleiding van issue #9, met onderzoek naar Windows en macOS. Nog niet gebouwd; drie open vragen
+- 2026-12-07 – open vragen beantwoord door de gebruiker: op macOS met toestemmingsvraag voor System Events, ook naar voren bij automatisch verversen, Hans test op Windows via een beta. F18 aangepast. Status uitgewerkt voor F18–F19; nog niet gebouwd
+- 2026-12-07 – F18 en F19 gebouwd: `dashboard/window_front.py` (Windows: `SetWindowPos` "altijd bovenop" aan en uit plus `FlashWindowEx`; macOS: System Events, en zonder toestemming `NSRunningApplication`), aangeroepen vanuit `portflow_login.py` en `firefox_login.py` als het venster zichtbaar is. Afwijking van de spec, met de gebruiker besproken: de uitleg van F19 staat in het paneel en de tooltip, niet in de subtekst van de bovenbalk, omdat die knop lange tekst afkort (F19 aangepast). Tests in `tests/test_window_front.py` en `tests/test_browsers.py`. Echt getest op de Mac (macOS 26.6): een Chrome- en een Firefox-venster met een tijdelijk profiel kwamen vóór Finder te staan via `NSRunningApplication`, en het procesnummer uit `SingletonLock` klopte. Niet getest: de route via System Events met de toestemmingsvraag, en alles op Windows (Hans test met een beta). Status in bouw tot de Windows-test

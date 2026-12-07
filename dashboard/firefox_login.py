@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from . import browsers
+from . import browsers, window_front
 from .portflow_login import OWN_PORTFOLIO_ID_JS, PORTFOLIO_ID_GRACE_S, CaptureResult, LoginError, _host_matches
 
 MIN_VERSION = 129          # the first Firefox that offers WebDriver BiDi without geckodriver
@@ -165,6 +165,7 @@ def capture_token(
     executable: Path | None = None,
     connect: Callable | None = None,
     start: Callable = subprocess.Popen,
+    bring_forward: Callable | None = None,
 ) -> CaptureResult:
     """Start Firefox, wait for a valid token. Raises LoginError if that does not work."""
     try:
@@ -186,10 +187,14 @@ def capture_token(
     command = [str(executable), "--remote-debugging-port", str(port), "--profile", str(profile_dir), "--no-remote"]
     if headless:
         command.append("--headless")
+    before = window_front.snapshot()
     try:
         process = start(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as error:
         raise LoginError("browser_error", f"Firefox kon niet worden gestart ({error}).") from None
+    stop = threading.Event()
+    if not headless:   # spec 003, F18
+        (bring_forward or window_front.bring_forward)(before=before, pid=lambda: process.pid, stop=stop)
     connect = connect or (lambda url: websocket.create_connection(url, timeout=0.5, suppress_origin=True))
     ws = None
     try:
@@ -209,6 +214,7 @@ def capture_token(
     except (OSError, RuntimeError, TimeoutError) as error:
         raise LoginError("browser_error", f"Firefox kon niet worden aangestuurd ({error}).") from None
     finally:
+        stop.set()
         _close(ws, process)
 
 

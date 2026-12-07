@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlparse
 
+from . import window_front
+
 DEFAULT_CANVAS_URL = "https://canvas.hu.nl/accounts/1/external_tools/1134"
 TOKEN_HOST_SUFFIXES = ("portflow.io", "hu.nl", "drieam.app")
 PORTFOLIO_ID_GRACE_S = 10
@@ -91,13 +93,18 @@ def capture_token(
     validate: Callable[[str], bool],
     cancel: threading.Event,
     browser: str = "chrome",
+    bring_forward: Callable | None = None,
 ) -> CaptureResult:
-    """Open the login browser, wait for a valid token. Raises LoginError if that does not work."""
+    """Open the login browser, wait for a valid token. Raises LoginError if that does not work.
+
+    bring_forward (spec 003, F18) brings the login window to the front; tests pass a fake one.
+    """
+    bring_forward = bring_forward or window_front.bring_forward
     if browser == "firefox":
         from . import firefox_login
 
         return firefox_login.capture_token(canvas_url, profile_dir, headless=headless, timeout_s=timeout_s,
-                                           validate=validate, cancel=cancel)
+                                           validate=validate, cancel=cancel, bring_forward=bring_forward)
     if not playwright_available():
         raise LoginError(
             "playwright_missing",
@@ -133,6 +140,7 @@ def capture_token(
                 "Google Chrome is niet gevonden. Installeer Chrome, of voer uit: "
                 "python -m playwright install chromium. Je kunt ook een token plakken.",
             )
+        before = window_front.snapshot()
         try:
             context = p.chromium.launch_persistent_context(**kwargs)
         except PlaywrightError:
@@ -141,6 +149,9 @@ def capture_token(
                 "Er staat nog een inlogvenster open. Sluit dat en probeer het opnieuw.",
             ) from None
 
+        stop = threading.Event()
+        if not headless:   # F18
+            bring_forward(before=before, pid=lambda: window_front.chromium_pid(profile_dir), stop=stop)
         try:
             context.on("request", on_request)
             page = context.pages[0] if context.pages else context.new_page()
@@ -153,6 +164,7 @@ def capture_token(
             portfolio_id = _wait_for_portfolio_id(context, PlaywrightError)
             return CaptureResult(token=token, portfolio_id=portfolio_id)
         finally:
+            stop.set()
             try:
                 context.close()
             except PlaywrightError:

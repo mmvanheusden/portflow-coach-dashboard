@@ -209,6 +209,15 @@ class SettingsPageTest(unittest.TestCase):
         self.assertIn("Nu openen in de standaardbrowser", html)
         self.assertIn("Er opent een Chrome-venster", html)   # F8
 
+    def test_logging_in_says_where_to_look(self):   # spec 003, F19
+        self.app.extensions["portflow"].state = State.LOGGING_IN
+        with mock.patch("dashboard.portflow_connection.platform.system", return_value="Windows"):
+            html = self.client.get("/instellingen").get_data(as_text=True)
+        self.assertIn("Log in in het Chrome-venster. Zie je het niet? Kijk in de taakbalk.", html)   # panel
+        self.assertIn('title="Portflow: Inloggen…, Log in in het Chrome-venster. Zie je het niet? Kijk in de taakbalk."',
+                      html)                                                                       # top bar
+        self.assertIn('<span class="status-sub">Log in in het Chrome-venster</span>', html)   # short
+
     def test_save_and_open_now(self):   # F11
         with mock.patch.object(browsers, "is_installed", lambda b: b == "firefox"):
             self.client.post("/instellingen/browsers", data={"login_browser": "firefox", "dashboard_browser": "firefox",
@@ -236,6 +245,8 @@ class SettingsPageTest(unittest.TestCase):
 
 
 class FakeProcess:
+    pid = 4242
+
     def __init__(self):
         self.killed = False
 
@@ -300,19 +311,31 @@ class FirefoxLoginTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.profile = Path(self.tmp.name) / "browser-profile-firefox"
         self.commands = []
+        self.forward = []
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def capture(self, firefox, timeout_s=2):
+    def capture(self, firefox, timeout_s=2, headless=False):
         def start(command, **kwargs):
             self.commands.append(command)
             return FakeProcess()
 
         return firefox_login.capture_token(
-            "https://canvas.hu.nl/tool", self.profile, headless=False, timeout_s=timeout_s,
+            "https://canvas.hu.nl/tool", self.profile, headless=headless, timeout_s=timeout_s,
             validate=lambda token: token == "good", cancel=threading.Event(),
-            executable=Path("/fake/firefox"), connect=lambda url: firefox, start=start)
+            executable=Path("/fake/firefox"), connect=lambda url: firefox, start=start,
+            bring_forward=lambda **kwargs: self.forward.append(kwargs))
+
+    def test_window_comes_to_the_front(self):   # spec 003, F18
+        self.capture(FakeFirefox())
+        self.assertEqual(len(self.forward), 1)
+        self.assertEqual(self.forward[0]["pid"](), 4242)        # the Firefox that was started
+        self.assertTrue(self.forward[0]["stop"].is_set())       # stops looking once logging in ends
+
+    def test_headless_does_not_come_to_the_front(self):   # spec 003, F18
+        self.capture(FakeFirefox(), headless=True)
+        self.assertEqual(self.forward, [])
 
     def test_token_and_portfolio_id(self):
         firefox = FakeFirefox()

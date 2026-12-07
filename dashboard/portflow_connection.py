@@ -8,6 +8,7 @@ pages only read `status()`. The token itself never leaves this module and the
 TokenStore.
 """
 
+import platform
 import threading
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
@@ -24,6 +25,12 @@ VISIBLE_TIMEOUT_S = 300                   # F4
 HEADLESS_TIMEOUT_S = 60                   # F7
 
 MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+
+def window_hint(system: str | None = None) -> str:
+    """F19: where to look when the login window is hidden behind other windows."""
+    place = "het Dock" if (system or platform.system()) == "Darwin" else "de taakbalk"
+    return f"Zie je het niet? Kijk in {place}."
 
 
 class State(StrEnum):
@@ -304,6 +311,7 @@ class PortflowConnection:
             "message": self.message,
             "user_name": self.user_name,
             "browser": self.browser_name(),                     # spec 045, F8
+            "window_hint": window_hint(),                       # F19
             "user_initials": initials(self.user_name),
             "portfolio_id": self.setting(S_PORTFOLIO_ID),
             "valid_until": local_time(self.expires, now) if valid else None,

@@ -17,7 +17,7 @@
 {% if s == "disconnected" %}
 <p class="panel-text">Verbind met Portflow om de voortgang van je studenten op te halen. Er opent een {{ window }} waarin je zo nodig inlogt met je HU-account.</p>
 {% elif s == "logging_in" %}
-<p class="panel-text">Log in in het {{ window }}. Het venster sluit vanzelf zodra je bent ingelogd.</p>
+<p class="panel-text">Log in in het {{ window }}. {{ portflow.window_hint }} Het venster sluit vanzelf zodra je bent ingelogd.</p>
 {% elif s == "needs_login" %}
 <p class="panel-text">Automatisch verversen is niet gelukt. Log opnieuw in voordat de verbinding {{ portflow.sub }}.</p>
 {% elif s == "expired" %}
