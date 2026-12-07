@@ -427,6 +427,8 @@ def student_page(student_id: int):
         period=f"{timeline.long_date(start)} – {timeline.long_date(end)}", period_saved=period_saved,
         requests=timeline.student_open_requests(conn, row, date.today()),
         assessed=timeline.student_assessed_requests(conn, student_id, start, end),   # F7
+        self_assessment=timeline.student_self_assessment(conn, student_id, start, end),   # spec 059, F3
+        show_self_assessment=True,
         edit_url=url_for("pages.student_edit_page", student_id=student_id, terug=request.full_path.rstrip("?")),
         export_connected=bool(current_app.extensions["portflow"].token),   # spec 054, F2
         student_notes=note_data.for_student(conn, student_id) if note_data.enabled(conn) else None)   # spec 058, F14

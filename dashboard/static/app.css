@@ -1351,6 +1351,15 @@ tbody td .icon-button, tbody td select { vertical-align: middle; }
 /* The level given, neutral: in the tables the colour of a level label means the number of evaluations. */
 .assessed-level { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
+/* Spec 059, F3-F4: the row "Assessment" under the student on the student page. */
+.assessment-row th, .assessment-row td { background: #faf9fc; }
+.assessment-row .mark-assessment { margin-left: 0; text-decoration: none; }
+.assessment-row a.mark-assessment:hover { text-decoration: underline; }
+.assessment-date { display: block; font-size: 12px; font-weight: 400; }
+.assessment-level { white-space: nowrap; cursor: help; }
+.assessment-level.is-different { border-color: #b4553c; background: #f7e7e1; color: #8e4a37; }
+.assessment-empty { font-style: italic; }
+
 /* Spec 044: colour schemes of the level labels (Instellingen › Kleuren in de tabellen). */
 .scheme-none .student-row .level:not(.level-na):not(.level-grey):not(.level-moments),
 .scheme-none .student-row .level .pending,

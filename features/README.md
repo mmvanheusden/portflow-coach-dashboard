@@ -123,6 +123,7 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 | 053 | [Instellingen ordenen: inklapbare secties](053-instellingen-ordenen/spec.md) | `klaar` |
 | 054 | [Volledige stand van één student exporteren](054-student-exporteren/spec.md) | `klaar` |
 | 058 | [Notities](058-notities/spec.md) | `klaar` |
+| 059 | [Zelfassessment apart van de evaluaties](059-zelfassessment-apart/spec.md) | `klaar` (nog niet met echte Portflow-gegevens bekeken) |
 
 ## Kandidaten
 

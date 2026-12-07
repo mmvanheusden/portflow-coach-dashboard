@@ -214,11 +214,12 @@ def student_assessed_requests(conn: sqlite3.Connection, student_id: int, start: 
     (voortgangsregels.md#welke-evaluaties-tellen); one that does not count otherwise (no level, or
     the request not scored as a whole) is shown with "telt niet mee"."""
     from .portflow_connection import S_USER_NAME
-    from .progress import _counts, normalize_name
+    from .progress import full_assessment_requests, normalize_name, not_counted_reason
     excluded = {r[0] for r in conn.execute("SELECT name_key FROM excluded_assessors")}
     me = normalize_name(next((r[0] for r in conn.execute("SELECT value FROM settings WHERE key = ?", (S_USER_NAME,))), ""))
     rows = [dict(r) for r in conn.execute(
         "SELECT * FROM evaluations WHERE student_id = ? AND review_request_id IS NOT NULL ORDER BY date, id", (student_id,))]
+    self_assessments = full_assessment_requests(rows)
     submitted = {}
     for r in rows:
         if r["kind"] == "self" and r["date"]:
@@ -237,7 +238,8 @@ def student_assessed_requests(conn: sqlite3.Connection, student_id: int, start: 
         item["skills"][r["skill"]] = {
             "code": r["skill"], "level": r["level"] if r["level"] not in (None, "") else None,
             "assessor": r["assessor"] or "Onbekend", "by_me": bool(me) and normalize_name(r["assessor"]) == me,
-            "counts": _counts(r, excluded, start, end)}
+            # spec 059, F2: a self-assessment is one line "Assessment", without "telt niet mee"
+            "counts": not_counted_reason(r, excluded, start, end, self_assessments) in (None, "zelfassessment")}
     result = []
     for item in grouped.values():
         skills = [item["skills"][c] for c in SKILLS if c in item["skills"]]
@@ -250,3 +252,41 @@ def student_assessed_requests(conn: sqlite3.Connection, student_id: int, start: 
             "assessed": item["assessed"], "assessed_text": _nl_date(item["assessed"]),
             "submitted_text": _nl_date(sent) if sent else ""})
     return sorted(result, key=lambda r: (r["assessed"], r["request_id"]), reverse=True)
+
+
+def student_self_assessment(conn: sqlite3.Connection, student_id: int, start: date, end: date) -> dict | None:
+    """Spec 059, F3-F5: the newest self-assessment the student handed in in the period, with per
+    skill the level the student chose and the level the assessor gave (the newest one, not of an
+    excluded assessor). None when there is none."""
+    from .progress import full_assessment_requests, normalize_name
+    excluded = {r[0] for r in conn.execute("SELECT name_key FROM excluded_assessors")}
+    rows = [dict(r) for r in conn.execute(
+        "SELECT * FROM evaluations WHERE student_id = ? AND review_request_id IS NOT NULL ORDER BY date, id", (student_id,))]
+    found = full_assessment_requests(rows)
+    candidates = []
+    for rid in found:
+        own = [r for r in rows if r["review_request_id"] == rid]
+        days = [d for d in (_day(r["date"] or "") for r in own if r["kind"] == "self") if d] \
+            or [d for d in (_day(r["date"] or "") for r in own) if d]
+        handed_in = min(days) if days else None
+        if handed_in is not None and start <= handed_in <= end:
+            candidates.append((handed_in, rid, own))
+    if not candidates:
+        return None
+    handed_in, rid, own = max(candidates, key=lambda c: (c[0], c[1]))
+    skills = {}
+    for code in SKILLS:
+        chosen = [r for r in own if r["kind"] == "self" and r["skill"] == code]
+        given = [r for r in own if r["kind"] == "assessed" and r["skill"] == code
+                 and normalize_name(r["assessor"]) not in excluded and r["level"] not in (None, "")]
+        mine = chosen[-1]["level"] if chosen and chosen[-1]["level"] not in (None, "") else None
+        theirs = given[-1] if given else None
+        level = theirs["level"] if theirs else None
+        tip = f"{NAMES[code]}: student koos {'niveau ' + mine if mine is not None else 'geen niveau'}"
+        if theirs:
+            tip += f", {theirs['assessor'] or 'de beoordelaar'} gaf niveau {level}"
+        skills[code] = {"code": code, "self": mine, "assessed": level, "tip": tip,
+                        "differs": theirs is not None and mine is not None and level != mine}
+    title = next((r["review_request_title"] for r in own if r["review_request_title"]), None)
+    return {"request_id": rid, "title": title or "Zelfassessment", "submitted_text": _nl_date(handed_in),
+            "assessed": any(s["assessed"] is not None for s in skills.values()), "skills": skills}

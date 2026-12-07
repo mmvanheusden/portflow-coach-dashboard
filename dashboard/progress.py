@@ -181,9 +181,22 @@ class Progress:
     signals: list[tuple[str, str]] = field(default_factory=list)   # (colour, label)
 
 
-def not_counted_reason(row: dict, excluded: set[str], start: date, end: date) -> str | None:
+def full_assessment_requests(rows: list[dict]) -> set[int]:
+    """voortgangsregels.md#assessment, spec 059: the requests in which the student hands in all
+    ten skills (the self-assessment). Every row of the request counts, self-evaluation or not;
+    professional tasks do not."""
+    found: dict[int, set[str]] = {}
+    for row in rows:
+        if row.get("review_request_id") is not None and row.get("skill") in SKILLS:
+            found.setdefault(row["review_request_id"], set()).add(row["skill"])
+    return {rid for rid, skills in found.items() if skills >= set(SKILLS)}
+
+
+def not_counted_reason(row: dict, excluded: set[str], start: date, end: date,
+                       full_requests: set[int] = frozenset()) -> str | None:
     """voortgangsregels.md#welke-evaluaties-tellen: None when the row counts, otherwise why not
-    (Dutch, shown as "telt niet mee: …" in the export, spec 054, F8). `excluded`: normalized names."""
+    (Dutch, shown as "telt niet mee: …" in the export, spec 054, F8). `excluded`: normalized names;
+    `full_requests`: the self-assessments of the student (`full_assessment_requests`, spec 059)."""
     if row["kind"] != "assessed":
         return "zelfevaluatie"
     if row["skill"] not in SKILLS:
@@ -196,17 +209,19 @@ def not_counted_reason(row: dict, excluded: set[str], start: date, end: date) ->
         return "uitgesloten beoordelaar"
     if not in_period(row.get("date") or "", start, end):
         return "buiten de periode"
+    if row.get("review_request_id") is not None and row["review_request_id"] in full_requests:
+        return "zelfassessment"
     return None
 
 
-def _counts(row: dict, excluded: set[str], start: date, end: date) -> bool:
-    """voortgangsregels.md#welke-evaluaties-tellen: all four conditions."""
-    return not_counted_reason(row, excluded, start, end) is None
+def _counts(row: dict, excluded: set[str], start: date, end: date, full_requests: set[int] = frozenset()) -> bool:
+    """voortgangsregels.md#welke-evaluaties-tellen: all five conditions."""
+    return not_counted_reason(row, excluded, start, end, full_requests) is None
 
 
-def _is_moment(row: dict, excluded: set[str], start: date, end: date) -> bool:
+def _is_moment(row: dict, excluded: set[str], start: date, end: date, full_requests: set[int] = frozenset()) -> bool:
     """Spec 044, F4-F6: a peilmoment (scheme HCAI): like `_counts`, but a level is not needed."""
-    return _counts(dict(row, level=row.get("level") or "-"), excluded, start, end)
+    return _counts(dict(row, level=row.get("level") or "-"), excluded, start, end, full_requests)
 
 
 def reviewer_names(row: dict, user_name: str | None) -> list[str]:
@@ -254,6 +269,7 @@ def student_progress(
         return Progress(cells)
 
     ordered = sorted(rows, key=lambda r: (r.get("date") or "", r.get("id") or 0))
+    self_assessments = full_assessment_requests(ordered)   # spec 059, F1
     handed_in: dict[tuple, str] = {}   # (request, skill) -> date of the student's self-evaluation
     for row in ordered:
         if row["kind"] == "self" and row.get("review_request_id") is not None and row.get("date"):
@@ -263,9 +279,9 @@ def student_progress(
         submitted = handed_in.get((row.get("review_request_id"), row["skill"]), day)
         evaluation = Evaluation(row["level"] or "", day, row.get("assessor"), submitted, row.get("review_request_id"),
                                 row.get("id"))
-        if _counts(row, excluded, start, end):
+        if _counts(row, excluded, start, end, self_assessments):
             cells[row["skill"]].evaluations.append(evaluation)
-        if _is_moment(row, excluded, start, end):   # spec 044: also without a level
+        if _is_moment(row, excluded, start, end, self_assessments):   # spec 044: also without a level
             cells[row["skill"]].moments.append(evaluation)
 
     # Open requests (voortgangsregels.md#openstaand).

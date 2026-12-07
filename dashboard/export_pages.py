@@ -226,6 +226,10 @@ class Model:
         for r in self.requests.values():
             skills = {e["goal"] for e in r["entries"] if e["kind"] == "self"} | set(request_skills(r["results"]))
             r["full"] = set(SKILLS) <= skills   # F18: as the dashboard recognises a full assessment
+            if r["full"]:   # spec 059, F2: the final levels of a self-assessment do not count as evaluations
+                for e in r["entries"]:
+                    if e["counts"]:
+                        e["counts"], e["reason"] = False, "zelfassessment"
             keys = {e["goal"] for e in r["entries"]} | set(request_skills(r["results"]))
             for c in (r["results"] or {}).get("criteria") or []:
                 if isinstance(c, dict) and c.get("excluded") is not True and not skill_for_goal_name(c.get("name")):

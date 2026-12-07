@@ -34,6 +34,26 @@
         <td>{{ row.coach or "–" }}</td>
         <td>{{ row.guild_master or "–" }}</td>
       </tr>
+      {% if show_self_assessment %}{# spec 059, F3-F4: only on the page of one student #}
+      {% set a = self_assessment %}
+      <tr class="assessment-row" data-live="self-assessment-{{ row.id }}">
+        <th scope="row" class="col-student">
+          {% if a %}<a class="mark-assessment" href="{{ url_for('pages.evaluation_page', request_id=a.request_id, van=active) }}" title="{{ a.title }}">Assessment</a>
+          <span class="muted assessment-date">ingediend {{ a.submitted_text }}</span>
+          {% else %}<span class="mark-assessment">Assessment</span>{% endif %}
+        </th>
+        {% if a %}
+        {% for code in skills %}{% set sk = a.skills[code] %}
+        <td class="col-skill"><span class="level assessed-level assessment-level{% if sk.differs %} is-different{% endif %}" tabindex="0" title="{{ sk.tip }}" aria-label="{{ sk.tip }}">
+          {{- sk.self if sk.self is not none else "–" }}{% if sk.assessed is not none %} → {{ sk.assessed }}{% endif -%}
+        </span></td>
+        {% endfor %}
+        {% else %}
+        <td colspan="{{ skills|length }}" class="muted assessment-empty">Nog geen zelfassessment ingeleverd</td>
+        {% endif %}
+        <td colspan="6"></td>
+      </tr>
+      {% endif %}
       {% endfor %}
     </tbody>
     {% endfor %}

@@ -23,12 +23,13 @@ Een evaluatie op **startniveau** betekent: de evaluatie is gedaan, maar het nive
 <a id="welke-evaluaties-tellen"></a>
 ## Welke evaluaties tellen
 
-Uit Portflow komen per vaardigheid alle *feedback items* (zie [architectuur.md](architectuur.md#portflow-api)). Een evaluatie **telt mee** en verschijnt in de cel als alle vier de voorwaarden gelden:
+Uit Portflow komen per vaardigheid alle *feedback items* (zie [architectuur.md](architectuur.md#portflow-api)). Een evaluatie **telt mee** en verschijnt in de cel als alle vijf de voorwaarden gelden:
 
 1. **Beoordeeld door een ander:** het is geen zelfevaluatie van de student, er is een niveau toegekend, en het verzoek is in Portflow als geheel beoordeeld (`review_request_scored` is niet `false`; overgenomen uit de console-app). Let op: dat veld staat in de praktijk altijd op `true`, ook bij een open verzoek ([spec 046](../features/046-ingediend-bij-collega/spec.md), F10); of een verzoek nog openstaat, volgt uit de status hieronder.
 2. **Niet uitgesloten beoordelaar:** elke beoordelaar telt mee, ook als hij (nog) niet op de pagina Coaches of Gildemeesters staat, **behalve** een beoordelaar die de gebruiker heeft uitgesloten: met het vinkje "Evaluaties van deze beoordelaar tellen niet mee", of door hem te verwijderen ([gegevensmodel.md](gegevensmodel.md#coaches-en-gildemeesters), [spec 019](../features/019-eenvoudige-start/spec.md), F10–F13). Dit geldt voor alle tien vaardigheden. Evaluaties van een uitgesloten beoordelaar (bijvoorbeeld een ouderejaars student die evaluaties afnam) worden **volledig verborgen** en tellen niet mee.
 3. **Binnen de semesterperiode:** de datum van de evaluatie valt binnen de semesterperiode uit Instellingen. Heeft de student een eigen startdatum, dan geldt die als begin. Een evaluatie zonder herkenbare datum telt mee.
 4. **Een van de tien vaardigheden:** het doel in Portflow is een van de tien vaardigheden. Beroepstaken tellen **niet** mee voor het semester (zie [HBOi-beroepstaken.md](HBOi-beroepstaken.md)).
+5. **Geen zelfassessment:** de beoordeling hoort niet bij een [zelfassessment](#assessment) (een verzoek waarin de student alle tien vaardigheden indient). Het eindniveau dat de coach daar geeft, telt niet als gewone evaluatie: niet in de cellen, niet voor "semester behaald" en niet in de weekgrafiek of de tijdlijn. De studentpagina toont het zelfassessment in een eigen rij "Assessment", de export in een eigen map; samen met de beoordeling door de coach is het de basis voor het semesteroordeel ([spec 059](../features/059-zelfassessment-apart/spec.md)). Besloten door de gebruiker op 2026-12-07.
 
 <a id="openstaand"></a>
 ### Openstaande evaluaties (`?`)
