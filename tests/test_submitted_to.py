@@ -3,6 +3,7 @@ and the colours in Instellingen. All names are invented."""
 
 import re
 import unittest
+from contextlib import closing
 from datetime import date
 
 from dashboard import overview, progress, timeline
@@ -92,7 +93,8 @@ class TestTables(PageCase):   # F2, F3, F4
         self.assertNotIn("colour-off-pending ", html)
 
     def test_hcai_place_is_purple(self):   # F5
-        overview.save_level_scheme(self.conn(), "hcai")
+        with closing(self.conn()) as conn:   # closed right away: on Windows an open file cannot be removed
+            overview.save_level_scheme(conn, "hcai")
         html = self.html("/")
         pl = re.search(r'data-live="cell-1-PL">.*?</td>', html, re.S).group(0)
         self.assertIn("moment-pending pending-other", pl)
@@ -148,7 +150,8 @@ class TestWeekKinds(PageCase):   # spec 051
     def test_one_choice_kept_after_restart(self):   # F4, F5
         response = self.client.post("/evaluaties/grafiek", data={"soort": ["pending", "pending_other"], "next": "/evaluaties"})
         self.assertEqual(response.headers["Location"], "/evaluaties")
-        self.assertEqual(timeline.hidden_kinds(self.conn()), ["achieved"])
+        with closing(self.conn()) as conn:
+            self.assertEqual(timeline.hidden_kinds(conn), ["achieved"])
         html = self.html("/studenten/1")
         self.assertIn('name="soort" value="achieved" >', html)
         self.assertNotIn("skill-block skill-product", html)
