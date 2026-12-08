@@ -127,7 +127,7 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 | 060 | [Gebruikersmenu rechtsboven met Portflow-foto](060-gebruikersmenu-rechtsboven/spec.md) | `klaar` (op basis van pull request #17 van Morris) |
 | 061 | [Zijbalk inklappen](061-zijbalk-inklappen/spec.md) | `klaar` (op basis van pull request #17 van Morris) |
 | 062 | [Vaardigheidsbadges in de LEF-kleur](062-vaardigheidsbadges-kleur/spec.md) | `klaar` (op basis van pull request #17 van Morris) |
-| 063 | [Live bijwerken en automatisch verversen](063-live-bijwerken/spec.md) | `in bouw` (op basis van pull request #16 van Morris; gebouwd en getest, nog niet door de gebruiker bekeken) |
+| 063 | [Live bijwerken en automatisch verversen](063-live-bijwerken/spec.md) | `klaar` (op basis van pull request #16 van Morris) |
 
 ## Kandidaten
 

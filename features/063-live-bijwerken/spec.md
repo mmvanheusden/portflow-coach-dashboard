@@ -1,6 +1,6 @@
 # 063 – Live bijwerken en automatisch verversen
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -109,3 +109,4 @@ Geen nieuw ontwerp. Alleen de instelling (F7) is nieuw: in de sectie **Portflow-
 - 2026-12-08 – gebouwd op basis van de code van Morris (pull request #16): `dashboard/events.py` (`/events`, momentopname, hartslag), `live` in `app.js` (leidend tabblad via `BroadcastChannel`) en de vijf pollers vervangen door `live.on(...)`; zonder embeddings. Automatisch verversen als instelling (`auto_refresh`, `auto_refresh_minutes`) in Instellingen › Portflow-koppeling; niet bij het starten (`booted_at`) en niet direct na de slaapstand (`note_check`: een pauze van meer dan 2 minuten tussen twee controles). Instellingen blijven bij Alles verwijderen. Tests in `tests/test_events.py` (21); de volledige suite slaagt
 - 2026-12-08 – F11 verduidelijkt bij het bouwen: "Laatst ververst" in het statuspaneel gaat over het token, niet over de gegevens; daarom staat "· automatisch" op de Verversen-knop
 - 2026-12-08 – getest in de browser met de nieuwste database: twee tabbladen delen één `/events`-verbinding, geen polling meer, een verversing in het ene tabblad verschijnt live in het andere ("Ophalen…", "Controleren… 0 van 18", "Bijgewerkt om 13:16 · 1 nieuw"), de instelling Automatisch verversen slaat op. F6 (Bijwerken) en F10 (nooit een inlogvenster) alleen met tests gecontroleerd; F1–F11 afgevinkt
+- 2026-12-08 – door de gebruiker getest en goedgekeurd; status klaar
