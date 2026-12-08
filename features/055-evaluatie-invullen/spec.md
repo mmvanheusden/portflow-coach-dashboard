@@ -26,14 +26,14 @@ Herindeling van de evaluatiepagina uit [spec 039](../039-evaluatie-voorbereiden/
 
 - [ ] **F1 – Twee kolommen over de hele breedte.** Direct onder de bovenbalk is de pagina verdeeld in een **linkerdeel van ongeveer 70%** en een **rechterdeel van ongeveer 30%**. De pagina gebruikt de hele breedte van het venster (geen maximale breedte) en de twee delen vullen de hoogte tot onderaan het venster; elk deel **scrolt apart**. Op een smal scherm (onder 1100 px) staat het rechterdeel onder het linkerdeel en scrolt de pagina gewoon. Er staat **geen kaart met het verzoek** boven: het kruimelpad noemt de student (met link) en de titel. Verversen haalt deze student nog steeds als eerste op (spec 039 F14, spec 041 F3).
   - *Acceptatie:* op een scherm van 2560 px breed loopt de pagina tot de rechterrand; scrollen in het linkerdeel laat het rechterdeel staan, en andersom.
-- [ ] **F2 – Links: tabbladen.** Bovenaan het linkerdeel staat een rij knoppen: **Uitleg**, **AI-advies**, een scheidingslijn, en daarna één knop per bewijsstuk dat de student noemt (vermelding "@naam" in de toelichting, de algemene toelichting of een zelfevaluatie), in de volgorde waarin ze voor het eerst genoemd worden. Eén knop is actief; standaard is dat Uitleg.
-  - *Acceptatie:* een verzoek met "@Onderzoek.docx" en "@Poster.png" in de zelfevaluatie toont de knoppen "Uitleg", "AI-advies" | "Onderzoek.docx", "Poster.png".
+- [ ] **F2 – Links: tabbladen.** Bovenaan het linkerdeel staat een rij knoppen: **Uitleg**, **AI-overzicht** ([spec 067](../067-ai-overzicht/spec.md)), een scheidingslijn, en daarna één knop per bewijsstuk dat de student noemt (vermelding "@naam" in de toelichting, de algemene toelichting of een zelfevaluatie), in de volgorde waarin ze voor het eerst genoemd worden. Eén knop is actief; standaard is dat Uitleg.
+  - *Acceptatie:* een verzoek met "@Onderzoek.docx" en "@Poster.png" in de zelfevaluatie toont de knoppen "Uitleg", "AI-overzicht" | "Onderzoek.docx", "Poster.png".
 - [ ] **F3 – Uitleg.** Onder de knop Uitleg staan de toelichting bij het verzoek en de algemene toelichting (spec 039 F5, spec 037 F9), en per gevraagde vaardigheid de zelfevaluatie met het gevraagde niveau. Een klik op een vermelding in de tekst opent het tabblad van dat bewijsstuk.
   - *Acceptatie:* een klik op de link "@Onderzoek.docx" in de zelfevaluatie maakt het tabblad "Onderzoek.docx" actief; er gaat geen zijpaneel open.
 - [ ] **F4 – Bewijsstuk bekijken.** Het tabblad van een bewijsstuk toont in het linkerdeel hetzelfde als het zijpaneel nu ([spec 036](../036-bewijsstuk-lezen/spec.md), [spec 038](../038-bestanden-bekijken/spec.md)): de tekst of het bestand (pdf, afbeelding, video) met **Groot bekijken** en **Downloaden**, en de feedbackvragen erop. Het wordt pas opgehaald als je het tabblad voor het eerst opent.
   - *Acceptatie:* tabblad "Onderzoek.docx" toont het document als pdf; terug naar Uitleg en weer terug haalt het niet opnieuw op.
-- [ ] **F4a – AI-advies.** Het tabblad AI-advies bevat het hele blok van [spec 040](../040-ai-advies-niveau/spec.md) zoals het nu is, met zijn eigen **"Jouw oordeel"**; dat staat **los** van het rechterdeel (gekozen 2026-12-08). Komt de pagina terug na een actie van het advies (adres eindigt op `#ai-advies`), dan is dat tabblad actief.
-  - *Acceptatie:* na "AI-advies vragen" staat het tabblad AI-advies open met de voortgang.
+- [ ] **F4a – AI-overzicht.** Het tabblad AI-overzicht bevat het blok van [spec 040](../040-ai-advies-niveau/spec.md) zoals [spec 067](../067-ai-overzicht/spec.md) het maakt: zonder "Jouw oordeel" en zonder niveau-advies. Het staat los van het rechterdeel. Komt de pagina terug na een actie van het overzicht (adres eindigt op `#ai-advies`), dan is dat tabblad actief.
+  - *Acceptatie:* na "Overzicht vragen" staat het tabblad AI-overzicht open met de voortgang.
 - [ ] **F5 – Rechts: niveau per vaardigheid.** Per gevraagde vaardigheid (OC … RE) staan de code en de naam, het niveau dat de student vraagt en de niveaus `0` … `4` **verticaal onder elkaar**. Elk niveau toont "**N · titel**" (de titel van dat niveau in LEF; bij `0` "Startniveau"). Het gekozen niveau toont daaronder ook de **omschrijving**: de LEF-tekst van dat niveau, letterlijk uit [vaardigheden-niveaus-LEF.md](../../docs/vaardigheden-niveaus-LEF.md).
   - *Acceptatie:* bij KO staan vijf regels onder elkaar, "0 · Startniveau" tot "4 · …"; je klikt op 2 → onder "2 · <titel>" staat de LEF-tekst van KO niveau 2; je klikt op 3 → die van niveau 3, en die van 2 is weg.
 - [ ] **F6 – Rechts: toelichting.** Per vaardigheid een tekstvak voor je toelichting. Geen algemene toelichting.
@@ -52,7 +52,7 @@ Herindeling van de evaluatiepagina uit [spec 039](../039-evaluatie-voorbereiden/
 ### Buiten scope
 
 - Versturen naar Portflow: het dashboard blijft alleen lezen ([architectuur.md](../../docs/architectuur.md)).
-- Het rechterdeel en "Jouw oordeel" van het AI-advies koppelen (gekozen 2026-12-08: los).
+- Het rechterdeel koppelen aan het AI-overzicht (gekozen 2026-12-08: los; "Jouw oordeel" vervalt door spec 067).
 - De pagina Evaluaties (lijst): [spec 065](../065-evaluaties-indelen/spec.md).
 - Bewijsstukken die de student niet noemt (die staan op de studentpagina).
 
@@ -97,7 +97,7 @@ Schets (nog geen ontwerp in `design/`):
 
 - [x] Versturen naar Portflow? Nee, alleen lokaal (F9).
 - [x] Wat gaat weg? Zoals Morris: Vorige/Volgende, Stand van zaken, bewijsstukkentijdlijn en de lijsten per vaardigheid (F10; gekozen 2026-12-08).
-- [x] Bestandenviewer: rij knoppen bovenaan met Uitleg, AI-advies en genoemde bestanden (F2–F4).
+- [x] Bestandenviewer: rij knoppen bovenaan met Uitleg, AI-overzicht en genoemde bestanden (F2–F4).
 - [x] Rechterdeel: niveau + toelichting per vaardigheid, LEF-tekst bij het gekozen niveau (F5–F7).
 - [x] Verzoek aan een collega of al beoordeeld: alleen de gegeven niveaus en toelichtingen tonen (F11).
 - [x] "Jouw oordeel" van het AI-advies en het rechterdeel: los, zoals Morris (F4a; gekozen 2026-12-08).
@@ -107,3 +107,4 @@ Schets (nog geen ontwerp in `design/`):
 
 - 2026-12-06 – spec gemaakt en gebouwd door Morris in pull request #15
 - 2026-12-08 – overgenomen in deze repository; keuzes opnieuw bevestigd door de gebruiker (weghalen zoals Morris, "Jouw oordeel" los). Status uitgewerkt
+- 2026-12-08 – op verzoek van de gebruiker: het tabblad heet AI-overzicht en "Jouw oordeel" vervalt ([spec 067](../067-ai-overzicht/spec.md)); F2 en F4a aangepast

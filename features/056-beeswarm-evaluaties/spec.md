@@ -34,8 +34,8 @@ Overgenomen uit pull request #15 van Morris (daar spec 056). Anders dan bij Morr
 - [ ] **F5 – Lege toestand.** Zoals spec 029 F5 en spec 051 F3 ("Alle soorten staan uit…"). Zonder studenten op Overzicht staat er geen grafiek (de lege staat van spec 004).
 - [ ] **F6 – Eén student oplichten.** Ga je in de studententabel met de muis over de naam van een student (of staat de focus op die naam), dan worden alle bolletjes grijs behalve die van die student; die blijven in hun kleur en vallen extra op. Ga je eraf, dan is alles weer in kleur.
   - *Acceptatie:* hover over "Lotte de Vries" → alleen haar bolletjes zijn gekleurd, de rest is lichtgrijs; muis weg → alles weer gekleurd.
-- [ ] **F7 – Aan of uit.** De beeswarm is aan en uit te zetten in **Instellingen › Evaluaties** ([spec 065](../065-evaluaties-indelen/spec.md)), standaard **aan**. Staat hij uit, dan staat er op Overzicht geen kaart.
-  - *Acceptatie:* beeswarm uit in Instellingen → Overzicht toont alleen de tabel.
+- [ ] **F7 – Aan of uit.** De beeswarm is aan en uit te zetten in **Instellingen › Overzicht** en **Instellingen › Evaluaties** (één instelling; [spec 066](../066-overzicht-indelen/spec.md) F6, [spec 065](../065-evaluaties-indelen/spec.md)), standaard **uit** (gewijzigd 2026-12-08; eerst aan). Staat hij uit, dan staat er op Overzicht geen kaart. Staat de tabel uit, dan volgt hij de filters van Overzicht toch (spec 066, F4).
+  - *Acceptatie:* beeswarm aan in Instellingen → Overzicht toont hem onder de tabel; uit → geen kaart.
 
 ### Buiten scope
 
@@ -74,9 +74,10 @@ Geen eigen ontwerp; schets:
 - [x] Status? Alles vol, alleen de groep telt (F2); de vinkjes blijven als filter (F3).
 - [x] Hover en klik? Tooltip, en een klik opent de evaluatie (F4).
 - [x] Tijdas? Per dag (F1).
-- [x] Aan of uit? Eigen keuze in Instellingen › Evaluaties, standaard aan (F7; gekozen 2026-12-08).
+- [x] Aan of uit? Eigen keuze in Instellingen › Evaluaties, standaard aan (F7; gekozen 2026-12-08). Later dezelfde dag gewijzigd: ook in Instellingen › Overzicht, standaard uit (spec 066).
 
 ## Logboek
 
 - 2026-12-06 – spec gemaakt en gebouwd door Morris in pull request #15 (eerst op Evaluaties, daarna naar Overzicht)
 - 2026-12-08 – overgenomen in deze repository: op Overzicht, de staafgrafiek blijft, aan of uit via spec 065 (F7). Status uitgewerkt
+- 2026-12-08 – F7 gewijzigd op verzoek van de gebruiker (spec 066): standaard uit, keuze ook in Instellingen › Overzicht

@@ -52,7 +52,7 @@ TESTED_MODELS = [
     {"name": DEFAULT_MODEL, "size": DEFAULT_MODEL_SIZE, "memory": "16 GB of meer",
      "note": "Aangeraden: de beste balans tussen kwaliteit en snelheid."},
     {"name": "gemma4:e4b", "size": "9,6 GB", "memory": "16 GB",
-     "note": "Lichter: ongeveer twee keer zo snel, het advies is iets minder goed. Voor een laptop waarop het aangeraden model zwaar is."},
+     "note": "Lichter: ongeveer twee keer zo snel, het overzicht is iets minder goed. Voor een laptop waarop het aangeraden model zwaar is."},
     {"name": "gemma4:26b", "size": "18 GB", "memory": "32 GB of meer",
      "note": "Zwaarder: het zorgvuldigst, maar traag en alleen voor een laptop met veel geheugen."},
 ]

@@ -133,6 +133,8 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 | 063 | [Live bijwerken en automatisch verversen](063-live-bijwerken/spec.md) | `klaar` (op basis van pull request #16 van Morris) |
 | 064 | [Opmaak in het AI-advies tonen](064-opmaak-ai-advies/spec.md) | `uitgewerkt` (op basis van pull request #15 van Morris, daar 059) |
 | 065 | [Zelf kiezen wat er op Evaluaties staat](065-evaluaties-indelen/spec.md) | `uitgewerkt` |
+| 066 | [Zelf kiezen wat er op Overzicht staat](066-overzicht-indelen/spec.md) | `in bouw` (gebouwd en getest; nog niet door de gebruiker bekeken) |
+| 067 | [AI-overzicht in plaats van niveau-advies](067-ai-overzicht/spec.md) | `in bouw` (gebouwd en getest; op basis van pull request #15 van Morris, daar 061) |
 
 ## Kandidaten
 

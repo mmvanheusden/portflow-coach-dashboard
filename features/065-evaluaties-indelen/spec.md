@@ -22,7 +22,7 @@ Aanvulling van de gebruiker bij het overnemen van pull request #15 van Morris. M
 
 ## Functionele eisen
 
-- [ ] **F1 – Sectie Evaluaties.** In Instellingen komt een sectie **Evaluaties**, in de groep **Weergave** ([spec 053](../053-instellingen-ordenen/spec.md), F5), na Semesterperiode. Ze klapt in en uit zoals de andere secties; de dichte kop toont als samenvatting de onderdelen die aan staan (bijvoorbeeld "Evaluaties per week, werkvoorraad, te beoordelen door mij · beeswarm op Overzicht").
+- [ ] **F1 – Sectie Evaluaties.** In Instellingen komt een sectie **Evaluaties**, in de groep **Weergave** ([spec 053](../053-instellingen-ordenen/spec.md), F5), na Semesterperiode. Ze klapt in en uit zoals de andere secties; de dichte kop toont als samenvatting de onderdelen die aan staan (bijvoorbeeld "Evaluaties per week, werkvoorraad, te beoordelen door mij"; met "· beeswarm op Overzicht" als die aan staat).
 - [ ] **F2 – Keuzes.** De sectie bevat een vinkje per onderdeel, met een knop Opslaan:
 
   | Onderdeel | Waar | Standaard |
@@ -30,11 +30,11 @@ Aanvulling van de gebruiker bij het overnemen van pull request #15 van Morris. M
   | **Voortgang** (de compacte tabel, spec 029 F7–F11) | Evaluaties | uit |
   | **Evaluaties per week** (de staafgrafiek, spec 029 F1–F5, met de vinkjes van spec 051) | Evaluaties | aan |
   | **Werkvoorraad** (spec 057) | Evaluaties | aan |
-  | **Beeswarm** (spec 056) | Overzicht, onder de tabel | aan |
+  | **Beeswarm** (spec 056) | Overzicht, onder de tabel | uit *(gewijzigd 2026-12-08 door [spec 066](../066-overzicht-indelen/spec.md), F6; dezelfde keuze staat ook in de sectie Overzicht)* |
   | **Te beoordelen door mij** (spec 030) | Evaluaties | aan |
   | **Te beoordelen door collega** (spec 052) | Evaluaties | uit |
 
-  - *Acceptatie:* bij een nieuwe installatie toont Evaluaties: Evaluaties per week, Mijn werkvoorraad en Te beoordelen door mij; Overzicht toont de beeswarm.
+  - *Acceptatie:* bij een nieuwe installatie toont Evaluaties: Evaluaties per week, Mijn werkvoorraad en Te beoordelen door mij; Overzicht toont geen beeswarm (spec 066).
 - [ ] **F3 – Volgorde.** Op Evaluaties staan de onderdelen die aan staan altijd in de volgorde van F2: Voortgang, Evaluaties per week, Werkvoorraad, Te beoordelen door mij, Te beoordelen door collega. Een onderdeel dat uit staat, laat geen lege plek of kop achter.
 - [ ] **F4 – Keuzelijst "wie".** De keuzelijst "wie" (spec 029 F2) staat bovenaan de pagina zolang minstens één onderdeel aan staat dat hem gebruikt: Voortgang, Evaluaties per week of Te beoordelen door collega. Staan die drie uit, dan staat er geen keuzelijst. Werkvoorraad en Te beoordelen door mij gaan altijd over de verzoeken aan de gebruiker.
   - *Acceptatie:* alleen Werkvoorraad en Te beoordelen door mij aan → geen keuzelijst "wie" op Evaluaties.
@@ -88,3 +88,4 @@ WEERGAVE
 ## Logboek
 
 - 2026-12-08 – spec aangemaakt op verzoek van de gebruiker, als aanvulling bij het overnemen van Morris' specs 055–057 en 059. Status uitgewerkt
+- 2026-12-08 – gebouwd (nog niet in de spec afgevinkt); daarna op verzoek van de gebruiker [spec 066](../066-overzicht-indelen/spec.md) toegevoegd: de beeswarm staat standaard uit en zijn keuze staat ook in de sectie Overzicht (F2)

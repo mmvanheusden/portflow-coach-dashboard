@@ -1,0 +1,51 @@
+{# Spec 029, F1-F5 with the ticks of spec 051: the bars of "Evaluaties per week", on Evaluaties
+   (students of "wie") and on Overzicht (students after the filters, spec 066, F5). Needs `weeks`,
+   `scale`, `week_kinds` and `week_hidden`. #}
+{% macro short(d) %}{{ d.day }}/{{ d.month }}{% endmacro %}
+  <div class="live" data-live="week-chart">{# spec 041, F7 #}
+  {% if not weeks|sum(attribute="all") %}
+  <p class="timeline-empty">Nog geen evaluaties in deze semesterperiode.</p>{# F5 #}
+  {% elif not scale.top %}
+  <p class="timeline-empty">Alle soorten staan uit. Zet een vinkje aan om evaluaties te zien.</p>{# spec 051, F3 #}
+  {% include "_week_legend.html" %}
+  {% else %}
+  <div class="timeline" style="--weeks: {{ weeks|length }}">
+    <div class="timeline-y" aria-hidden="true">
+      {% for t in scale.ticks %}<span style="bottom: {{ t.pct }}%">{{ t.value }}</span>{% endfor %}
+    </div>
+    <div class="timeline-body">
+      <div class="timeline-plot">
+        {% for t in scale.ticks %}<span class="timeline-grid" style="bottom: {{ t.pct }}%" aria-hidden="true"></span>{% endfor %}
+        <ol class="timeline-bars">
+          {% for w in weeks %}
+          {# spec 051, F2: only the kinds that are switched on #}
+          {% set parts = [] %}{% if "achieved" not in week_hidden %}{% set _ = parts.append(w.achieved ~ " behaald") %}{% endif %}{% if "pending_other" not in week_hidden %}{% set _ = parts.append(w.pending_other ~ " ingediend bij collega") %}{% endif %}{% if "pending" not in week_hidden %}{% set _ = parts.append(w.pending ~ " ingediend bij mij") %}{% endif %}
+          {% set tip %}W{{ w.number }}, {{ short(w.monday) }} – {{ short(w.sunday) }}: {{ parts|join(", ") }}{% endset %}
+          <li class="timeline-week"{% if w.total %} tabindex="0"{% endif %} aria-label="{{ tip }}">
+            {% if w.total %}
+            <div class="timeline-bar" style="height: {{ w.achieved_pct + w.pending_other_pct + w.pending_pct }}%">
+              <span class="timeline-total">{{ w.total }}</span>
+              {# spec 046, F6: sent to me (blue) on top, sent to a colleague (purple) below it #}
+              {% if w.pending %}<span class="timeline-pending" style="flex-grow: {{ w.pending }}"></span>{% endif %}
+              {% if w.pending_other %}<span class="timeline-pending-other" style="flex-grow: {{ w.pending_other }}"></span>{% endif %}
+              {% if w.achieved %}<span class="timeline-achieved" style="flex-grow: {{ w.achieved }}"></span>{% endif %}
+            </div>
+            <div class="timeline-tip" role="tooltip">{# F4 #}
+              <strong>W{{ w.number }}, {{ short(w.monday) }} – {{ short(w.sunday) }}</strong>
+              {% if "achieved" not in week_hidden %}<span><i class="timeline-swatch timeline-achieved"></i>{{ w.achieved }} behaald</span>{% endif %}
+              {% if "pending_other" not in week_hidden %}<span><i class="timeline-swatch timeline-pending-other"></i>{{ w.pending_other }} ingediend bij collega</span>{% endif %}
+              {% if "pending" not in week_hidden %}<span><i class="timeline-swatch timeline-pending"></i>{{ w.pending }} ingediend bij mij</span>{% endif %}
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      <ol class="timeline-labels" aria-hidden="true">
+        {% for w in weeks %}<li><span>W{{ w.number }}</span><span class="muted">{{ short(w.monday) }}</span></li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+  {% include "_week_legend.html" %}
+  {% endif %}
+  </div>

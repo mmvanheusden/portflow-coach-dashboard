@@ -171,6 +171,38 @@
   </div>
 </details>
 
+{# Spec 066: which blocks the page Overzicht shows. #}
+<details class="card setting" id="overzicht"{{ opened('overzicht') }}>
+  {{ head("overzicht", "Overzicht", "home", overview_summary) }}
+  <div class="setting-body">
+  <form method="post" action="{{ url_for('pages.save_overview_blocks') }}" class="settings-form evaluation-parts">
+    <p class="muted">Kies wat je ziet op de pagina Overzicht.</p>
+    {% for key, label, short, default in overview_block_choices %}
+    <label class="checkbox"><input type="checkbox" name="blok" value="{{ key }}" {% if key in overview_blocks %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+    <div><button class="button button-secondary" type="submit">Opslaan</button>
+      {% if overview_saved %}<span class="ai-ok" role="status">✓ Opgeslagen</span>{% endif %}</div>
+  </form>
+  </div>
+</details>
+
+{# Spec 065: which parts the page Evaluaties shows, and the beeswarm on Overzicht. #}
+<details class="card setting" id="evaluaties"{{ opened('evaluaties') }}>
+  {{ head("evaluaties", "Evaluaties", "clipboard", evaluations_summary) }}
+  <div class="setting-body">
+  <form method="post" action="{{ url_for('pages.save_evaluation_parts') }}" class="settings-form evaluation-parts">
+    <p class="muted">Kies wat je ziet op de pagina Evaluaties.</p>
+    {% for key, label, short, default in evaluation_part_choices %}
+    <label class="checkbox"><input type="checkbox" name="onderdeel" value="{{ key }}" {% if key in evaluation_parts %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+    <p class="muted">Op Overzicht</p>
+    <label class="checkbox"><input type="checkbox" name="onderdeel" value="{{ evaluation_swarm[0] }}" {% if evaluation_swarm[0] in evaluation_parts %}checked{% endif %}> {{ evaluation_swarm[1] }}</label>
+    <div><button class="button button-secondary" type="submit">Opslaan</button>
+      {% if evaluations_saved %}<span class="ai-ok" role="status">✓ Opgeslagen</span>{% endif %}</div>
+  </form>
+  </div>
+</details>
+
 {# Spec 058, F16: notes on or off; on by default. #}
 <details class="card setting" id="notities"{{ opened('notities') }}>
   {{ head("notities", "Notities", "pencil", notes_summary) }}
@@ -194,9 +226,9 @@
 
 {# Spec 040, F11: the local AI model for the advice on the evaluation page. #}
 <details class="card setting" id="ai-advies"{{ opened('ai-advies') }}>
-  {{ head("ai-advies", "AI-advies", "sparkles", "Ollama controleren…") }}
+  {{ head("ai-advies", "AI-overzicht", "sparkles", "Ollama controleren…") }}
   <div class="setting-body">
-  <p class="muted">Een AI-model op deze laptop (Ollama) kan bij een evaluatie een advies over het niveau geven. Er gaan geen gegevens van de laptop af.</p>
+  <p class="muted">Een AI-model op deze laptop (Ollama) kan bij een evaluatie een overzicht maken van wat erin zit. Er gaan geen gegevens van de laptop af.</p>
   {# Spec 050, F1: the state of Ollama follows after the page (GET /instellingen/ollama), so the page
      does not wait for a stopped Ollama. Spec 053, F4: it also fills in the summary of this section. #}
   <div data-load-fragment="{{ url_for('ai.settings_status', model=request.args.get('model'), laptop=request.args.get('laptop')) }}">

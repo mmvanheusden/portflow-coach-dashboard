@@ -87,6 +87,7 @@ class SimpleStartCase(unittest.TestCase):
         base = Path(self.tmp.name)
         self.db_path = base / "data" / "test.sqlite3"
         self.app = create_app(self.db_path)
+        db.set_setting(self.db_path, "evaluations_parts", '["progress", "week_chart", "workload", "to_review", "colleague", "swarm"]')   # spec 065: every part on
         self.client = self.app.test_client()
         self.connection = self.app.extensions["portflow"]
         self.connection.profile_dir = base / "profile"

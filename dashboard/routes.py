@@ -13,6 +13,7 @@ from . import (choices, columns as column_data, demo, guilds, overview as overvi
                requests_to_review, semesters as semester_data, staff, student_edit, student_intake, summary, timeline)
 from . import ai_routes, browsers, db, evidence, evidence_files, feedback, hide_names, markdown_text, paths
 from . import notes as note_data
+from . import evaluations_layout, review_drafts, workload   # specs 065, 055, 057
 from .portflow_fetch import AUTO_REFRESH_CHOICES, auto_refresh_setting   # spec 063, F7
 from . import evaluation_panel as evaluation_panel_data
 from . import evaluation_page as evaluation_page_data
@@ -89,7 +90,7 @@ def text_on_filter(background: str | None) -> str:
 
 @bp.app_template_filter("markdown")
 def markdown_filter(text: str | None):
-    """Spec 058, F6: Markdown as safe HTML; a single newline stays a line break."""
+    """Spec 058, F6 and spec 064: Markdown as safe HTML; a single newline stays a line break."""
     return markdown_text.to_html(text, line_breaks=True, heading="h4")
 
 
@@ -220,8 +221,26 @@ def overview():
     added = request.args.get("toegevoegd", "")
     linked = request.args.get("gekoppeld", "")
     context = _table_context()  # spec 001, F1: the full progress table
+    conn = get_db()
+    blocks = evaluations_layout.overview_shown(conn)   # spec 066
+    charts = {}
+    if {"swarm", "week_chart"} & blocks:
+        start, end, period_saved = overview_data.semester_period(conn, date.today())
+        hidden = timeline.hidden_kinds(conn)   # spec 051
+        # spec 066, F4: the rows after the filters; a student in two groups (two guilds) counts once
+        rows = list({row["id"]: row for group in context["table"]["groups"] for row in group["rows"]}.values())
+        charts = {"week_kinds": timeline.WEEK_KINDS, "week_hidden": hidden, "period_saved": period_saved,
+                  "period": f"{timeline.long_date(start)} – {timeline.long_date(end)}",
+                  "chart_student_ids": [row["id"] for row in rows]}   # spec 066, F8: Verversen without the table
+        if "swarm" in blocks:   # spec 056
+            charts["swarm"] = timeline.swarm(rows, start, end, hidden,
+                                             href=lambda request_id: url_for("pages.evaluation_page",
+                                                                             request_id=request_id, van="overview"))
+        if "week_chart" in blocks:   # spec 066, F5
+            weeks = timeline.week_counts(rows, start, end, hidden)
+            charts.update(weeks=weeks, scale=timeline.scale(weeks))
     return render_page(
-        "overview",
+        "overview", blocks=blocks, **charts,
         message=request.args.get("melding", ""),
         student_count=context["table"]["total"],
         added=int(added) if added.isdigit() else 0,
@@ -374,24 +393,34 @@ def save_custom_value(student_id: int, column_id: int):
 
 @bp.get("/evaluaties")
 def evaluations():
-    """Spec 029: the timeline of evaluations for the chosen students."""
+    """Spec 029 and 065: the parts of Evaluaties the user switched on, in a fixed order. Only those
+    parts are worked out (spec 065, technical)."""
     conn = get_db()
     me = current_app.extensions["portflow"].user_name
-    who = timeline.save_who(conn, request.args["wie"], me) if "wie" in request.args else timeline.saved_who(conn, me)
-    start, end, period_saved = overview_data.semester_period(conn, date.today())
-    rows = overview_data.apply_filters(overview_data.student_rows(conn, date.today()), {"wie": who},
-                                       current_app.extensions["portflow"].user_name)
-    hidden = timeline.hidden_kinds(conn)   # spec 051
-    weeks = timeline.week_counts(rows, start, end, hidden)
-    return render_page("evaluations", who=who, who_options=overview_data.who_options(conn, me), weeks=weeks,
-                       week_kinds=timeline.WEEK_KINDS, week_hidden=hidden,
-                       scale=timeline.scale(weeks), period=f"{timeline.long_date(start)} – {timeline.long_date(end)}",
-                       period_saved=period_saved,
-                       blocks=timeline.project_blocks(rows),
-                       requests=requests_to_review.open_requests(conn, date.today()),   # spec 030
-                       colleague_requests=requests_to_review.colleague_requests(rows, date.today()),   # spec 052
-                       fetched=bool(db.get_setting(current_app.config["DATABASE"], S_REQUESTS_FETCHED)),
-                       student_count=len(rows))
+    today = date.today()
+    parts = evaluations_layout.shown(conn)
+    start, end, period_saved = overview_data.semester_period(conn, today)
+    context = {"page_parts": evaluations_layout.page_parts(parts), "uses_who": evaluations_layout.uses_who(parts),
+               "period": f"{timeline.long_date(start)} – {timeline.long_date(end)}", "period_saved": period_saved,
+               "fetched": bool(db.get_setting(current_app.config["DATABASE"], S_REQUESTS_FETCHED))}
+    if context["uses_who"]:   # spec 065, F4
+        who = timeline.save_who(conn, request.args["wie"], me) if "wie" in request.args else timeline.saved_who(conn, me)
+        rows = overview_data.apply_filters(overview_data.student_rows(conn, today), {"wie": who}, me)
+        context.update(who=who, who_options=overview_data.who_options(conn, me), student_count=len(rows),
+                       student_ids=[row["id"] for row in rows])   # spec 065, F6: Verversen without the table
+        if "progress" in parts:
+            context["blocks"] = timeline.project_blocks(rows)
+        if "week_chart" in parts:
+            hidden = timeline.hidden_kinds(conn)   # spec 051
+            weeks = timeline.week_counts(rows, start, end, hidden)
+            context.update(weeks=weeks, scale=timeline.scale(weeks), week_kinds=timeline.WEEK_KINDS, week_hidden=hidden)
+        if "colleague" in parts:
+            context["colleague_requests"] = requests_to_review.colleague_requests(rows, today)   # spec 052
+    if "workload" in parts:
+        context["workload"] = workload.chart(workload.weeks(conn, start, end, today, me))   # spec 057
+    if "to_review" in parts:
+        context["requests"] = requests_to_review.open_requests(conn, today)   # spec 030
+    return render_page("evaluations", **context)
 
 
 @bp.post("/evaluaties/grafiek")
@@ -486,37 +515,49 @@ def fetch_evidence(student_id: int):
 
 @bp.get("/evaluaties/<int:request_id>")
 def evaluation_page(request_id: int):
-    """Spec 039: one review request with everything needed to assess it."""
+    """Spec 039, reorganised by spec 055: on the left the student's explanation, the AI advice and
+    the mentioned evidence as tabs; on the right the user's own assessment (a local draft)."""
     conn = get_db()
     today = date.today()
-    start, end, period_saved = overview_data.semester_period(conn, today)
+    start, end, _ = overview_data.semester_period(conn, today)
     came_from = request.args.get("van") if request.args.get("van") in ("overview", "evaluations") else "evaluations"
     _, student_id = evaluation_page_data.student_of(conn, request_id)
 
-    def mention(evidence_id: int, label: str) -> str | None:   # F6
+    def mention(evidence_id: int, label: str) -> str | None:   # spec 039, F6; spec 055, F3: opens its tab
         return url_for("pages.evidence_panel", student_id=student_id, ids=evidence_id) if student_id else None
 
     data = evaluation_page_data.build(conn, request_id, today, start, end, mention)
-    if data is None:   # F9
+    if data is None:   # spec 039, F9
         return render_template("evaluation_page.html", page={"title": "Evaluatie niet gevonden", "label": "Evaluatie"},
                                active="evaluations", data=None), 404
     context = {}
-    row = next((r for r in overview_data.student_rows(conn, today) if r["id"] == student_id), None) if student_id else None
-    if row:
-        hidden = timeline.hidden_kinds(conn)   # spec 051
-        weeks = timeline.student_weeks(row, start, end, hidden)
-        context = dict(_evidence_context(conn, student_id, weeks, start, end, skills=data["codes"]),
-                       week_kinds=timeline.WEEK_KINDS, week_hidden=hidden,
-                       row=row, blocks=[[row]], weeks=weeks, tallest=max((len(w["blocks"]) for w in weeks), default=0))
     if data["skills"]:
-        context.update(ai_routes.card_context(conn, request_id))   # spec 040
+        context.update(ai_routes.card_context(conn, request_id))   # spec 040; spec 055, F4a: in its own tab
     r = data["request"]
     parent = {"title": r["student"],   # spec 039, F1: Evaluaties › <student> › <title>
               "href": url_for("pages.student_page", student_id=r["student_id"], van=came_from) if r["student_id"] else None}
     return render_template(
         "evaluation_page.html", page={"title": r["title"], "label": r["title"], "parent": parent},
-        active=came_from, data=data, period=f"{timeline.long_date(start)} – {timeline.long_date(end)}",
-        period_saved=period_saved, **context)
+        active=came_from, data=data, student_id=student_id, saved=request.args.get("bewaard") == "1",
+        mention_tabs=[{"id": eid, "label": label, "href": mention(eid, label)} for eid, label in data["mentions"]],
+        **context)
+
+
+@bp.post("/evaluaties/<int:request_id>/concept")
+def save_review_draft(request_id: int):
+    """Spec 055, F8: keep the user's own assessment as a local draft (sent while typing, or with the button)."""
+    conn = get_db()
+    today = date.today()
+    start, end, _ = overview_data.semester_period(conn, today)
+    data = evaluation_page_data.build(conn, request_id, today, start, end)
+    if data is None:
+        abort(404)
+    if not data["editable"]:   # F11: only a request that is open to the user
+        abort(409)
+    review_drafts.save(conn, request_id, review_drafts.from_form(data["codes"], request.form))
+    if request.headers.get("X-Requested-With") == "fetch":
+        return ("", 204)
+    return redirect(url_for("pages.evaluation_page", request_id=request_id, bewaard=1))
 
 
 @bp.get("/studenten/<int:student_id>/feedback")
@@ -1023,6 +1064,8 @@ def settings_sections(args, portflow_state: str, browser_missing, update_availab
         "semesterperiode": bool(args.get("fout")),
         "ai-advies": args.get("model") == "ok" or args.get("laptop") == "ok",
         "notities": args.get("notities") == "ok",   # spec 058, F16
+        "overzicht": args.get("overzicht") == "ok",   # spec 066, F1
+        "evaluaties": args.get("evaluaties") == "ok",   # spec 065, F1
         "versie": bool(args.get("versie")),
         "demodata": confirm == "demodata-verwijderen",
         "alles-verwijderen": confirm in ("alles-verwijderen", "alles-verwijderen-2") or bool(args.get("reset_fout")),
@@ -1054,6 +1097,12 @@ def settings():
         semester_saved=saved,
         semester_error=request.args.get("fout", ""),
         notes_summary=note_data.settings_summary(conn), notes_saved=request.args.get("notities") == "ok",   # spec 058, F16
+        evaluation_parts=evaluations_layout.shown(conn), evaluation_part_choices=evaluations_layout.PARTS,   # spec 065
+        evaluation_swarm=evaluations_layout.SWARM, evaluations_summary=evaluations_layout.summary(evaluations_layout.shown(conn)),
+        evaluations_saved=request.args.get("evaluaties") == "ok",
+        overview_blocks=evaluations_layout.overview_shown(conn), overview_block_choices=evaluations_layout.OVERVIEW_PARTS,   # spec 066
+        overview_summary=evaluations_layout.overview_summary(evaluations_layout.overview_shown(conn)),
+        overview_saved=request.args.get("overzicht") == "ok",
         reset_step=request.args.get("bevestig") if request.args.get("bevestig") in ("alles-verwijderen", "alles-verwijderen-2") else None,
         reset_summary=reset.summary(conn),
         schemes=overview_data.SCHEMES, scheme_saved=request.args.get("kleuren") == "ok",   # spec 044, F1
@@ -1076,7 +1125,7 @@ def settings():
         auto_refresh_choices=AUTO_REFRESH_CHOICES,
         browser_choice=browser_settings(),                          # spec 045, F11
         browsers_result=request.args.get("browsers") if request.args.get("browsers") in ("opgeslagen", "geopend") else None,
-        # Spec 040, F11 and spec 042: the section AI-advies comes from GET /instellingen/ollama (spec 050).
+        # Spec 040, F11 and spec 042: the section AI-overzicht comes from GET /instellingen/ollama (spec 050).
     )
 
 
@@ -1088,6 +1137,20 @@ def save_semester_period():
     if error:
         return redirect(url_for("pages.settings", fout=error) + "#semesterperiode")
     return redirect(url_for("pages.settings") + "#semesterperiode")
+
+
+@bp.post("/instellingen/overzicht")
+def save_overview_blocks():
+    """Spec 066, F2: which blocks Overzicht shows (the beeswarm is the same choice as in the section Evaluaties)."""
+    evaluations_layout.save_overview(get_db(), request.form.getlist("blok"))
+    return redirect(url_for("pages.settings", overzicht="ok") + "#overzicht")
+
+
+@bp.post("/instellingen/evaluaties")
+def save_evaluation_parts():
+    """Spec 065, F2: which parts Evaluaties shows, and the beeswarm on Overzicht."""
+    evaluations_layout.save(get_db(), request.form.getlist("onderdeel"))
+    return redirect(url_for("pages.settings", evaluaties="ok") + "#evaluaties")
 
 
 @bp.post("/instellingen/notities")

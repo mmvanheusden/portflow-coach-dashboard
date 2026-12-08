@@ -1,10 +1,12 @@
 """The timeline of evaluations on the page Evaluaties (spec 029): per week of the semester
-period the achieved and the handed-in, not yet assessed evaluations.
+period the achieved and the handed-in, not yet assessed evaluations; spec 056 adds the same
+evaluations as a beeswarm (swarm) on Overzicht, one dot per evaluation.
 
 Which evaluations count is decided by progress.py (via overview.student_rows); this module
 only puts them in weeks. Labels are Dutch: they are shown to the user.
 """
 
+import bisect
 import json
 import math
 import sqlite3
@@ -81,6 +83,85 @@ def scale(weeks: list[dict]) -> dict:
         week["pending_pct"] = round(100 * week["pending"] / top, 2)
         week["pending_other_pct"] = round(100 * week.get("pending_other", 0) / top, 2)
     return {"top": top, "ticks": [{"value": v, "pct": round(100 * v / top, 2)} for v in range(0, top + 1, step)]}
+
+
+# Spec 056: the evaluations as a beeswarm (one dot per evaluation, on the day it was handed in) ---
+
+SWARM_WIDTH = 1000      # the width of the SVG viewBox; the SVG scales to the card
+SWARM_RADIUS = 5
+SWARM_GAP = 1           # room between two dots
+SWARM_LABELS = 34       # room below the swarm for the week labels
+_CATEGORY_ORDER = {"product": 0, "social": 1, "personal": 2}
+
+
+def _place(dots: list[dict]) -> None:
+    """Gives every dot (with 'x', sorted on x) a 'y' as close to the middle line as possible
+    without touching an earlier dot: the classic beeswarm, deterministic."""
+    distance = 2 * SWARM_RADIUS + SWARM_GAP
+    placed: list[dict] = []
+    for dot in dots:
+        placed = [p for p in placed if dot["x"] - p["x"] < distance]   # only the neighbours matter
+        placed.sort(key=lambda p: p["y"])
+        ys = [p["y"] for p in placed]
+        candidates = {0.0}
+        for p in placed:
+            dy = math.sqrt(max(distance ** 2 - (dot["x"] - p["x"]) ** 2, 0.0))
+            candidates.update((p["y"] + dy, p["y"] - dy))
+        for y in sorted(candidates, key=lambda c: (abs(c), c)):
+            # only the neighbours less than `distance` above or below can touch
+            low, high = bisect.bisect_left(ys, y - distance), bisect.bisect_right(ys, y + distance)
+            if all((dot["x"] - p["x"]) ** 2 + (y - p["y"]) ** 2 >= distance ** 2 - 1e-6 for p in placed[low:high]):
+                dot["y"] = y
+                break
+        placed.append(dot)
+
+
+def swarm(rows: list[dict], start: date, end: date, hidden: list[str] | tuple = (), href=None) -> dict:
+    """F1-F4: the dots of the chosen students, with the same evaluations and the same day of
+    handing in as before (spec 029, F3, F3a; progress.py decides what counts). `href`: request id -> address of its page.
+    Returns the weeks (for the grid and labels), the dots with x and y in viewBox units, the
+    height of the viewBox and 'all' (every dot, also of hidden kinds; spec 051, F3)."""
+    first = start - timedelta(days=start.weekday())
+    weeks = (end - first).days // 7 + 1
+    days = weeks * 7
+    day_width = SWARM_WIDTH / days
+    found: list[dict] = []
+
+    def add(value: str, code: str, kind: str, tip: str, request_id, student_id: int) -> None:
+        day = _day(value)
+        if day is None or not start <= day <= end:
+            return
+        found.append({"kind": kind, "category": CATEGORY[code], "tip": tip, "day": day, "student": student_id,   # F6
+                      "x": round(((day - first).days + 0.5) * day_width, 2),
+                      "href": href(request_id) if href and request_id is not None else None})
+
+    for row in rows:
+        cells = row["progress"].cells
+        for code in SKILLS:
+            for evaluation in cells[code].evaluations:
+                handed_in, assessed = _day(evaluation.submitted), _day(evaluation.date)
+                tip = f"{row['name']} · {code} {NAMES[code]} · niveau {evaluation.level} · ingediend {_nl_date(handed_in or assessed)}"
+                if assessed and assessed != handed_in:
+                    tip += f", beoordeeld {_nl_date(assessed)}"
+                if evaluation.assessor:
+                    tip += f" door {evaluation.assessor}"
+                add(evaluation.submitted or evaluation.date, code, "achieved", tip, evaluation.request_id, row["id"])
+            pending = cells[code].pending   # a full assessment has none (voortgangsregels.md#openstaand)
+            if pending:
+                tip = (f"{row['name']} · {code} {NAMES[code]} · ? · {pending.submitted_to} "
+                       f"{_nl_date(_day(pending.date))}, nog niet beoordeeld" + (f" ({pending.title})" if pending.title else ""))
+                add(pending.date, code, "pending" if pending.to_me else "pending_other", tip, pending.request_id, row["id"])
+
+    dots = [d for d in found if d["kind"] not in hidden]
+    dots.sort(key=lambda d: (d["day"], _CATEGORY_ORDER[d["category"]], d["tip"]))   # F2: the groups together
+    _place(dots)
+    half = max((abs(d["y"]) for d in dots), default=0) + SWARM_RADIUS + 4
+    for d in dots:
+        d["y"] = round(half + d["y"], 2)
+    return {"weeks": [{"number": i + 1, "monday": first + timedelta(weeks=i), "x": round(i * 7 * day_width, 2)}
+                      for i in range(weeks)],
+            "dots": dots, "all": len(found), "plot_height": round(2 * half, 2),
+            "height": round(2 * half + SWARM_LABELS, 2), "width": SWARM_WIDTH, "radius": SWARM_RADIUS}
 
 
 # Spec 051: which kinds the week charts show ----------------------------------------------------

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# Spec 040, F12: the wizard "AI-advies instellen": step by step, with a check by the dashboard
+{# Spec 040, F12: the wizard "AI-overzicht instellen": step by step, with a check by the dashboard
    after every step. The checks run when the page opens; "Controleren" opens it again. #}
 {% macro step_head(number, key, title) %}
   <summary class="wizard-step-head">
@@ -13,8 +13,8 @@
 {% endmacro %}
 {% block content %}
 <section class="card wizard-intro">
-  <h2>AI-advies instellen</h2>
-  <p class="muted">Bij een evaluatie kan een AI een advies over het niveau geven. Hieronder stel je de AI's in die je wilt gebruiken;
+  <h2>AI-overzicht instellen</h2>
+  <p class="muted">Bij een evaluatie kan een AI een overzicht maken van wat erin zit: wat de student deed, hoe de student redeneert, welke feedback er was en hoe dat samenhangt. Hieronder stel je de AI's in die je wilt gebruiken;
     op de pagina van een evaluatie kies je per keer welke. Het lokale model is het veiligst: daarbij gaat er niets van je laptop af.</p>
   <nav class="wizard-toc"><a href="#lokaal">Lokaal model</a>{% if claude.allowed %} · <a href="#claude">Claude</a>{% endif %} · <a href="#opdracht">Opdracht aan de AI</a></nav>
 </section>
@@ -33,12 +33,12 @@
       <p class="wizard-check {% if memory >= min_memory %}is-ok{% else %}is-warning{% endif %}">
         {{ system }}, {{ memory|round(0)|int }} GB werkgeheugen.
         {% if memory >= min_memory %}Genoeg voor het voorgestelde model.
-        {% else %}Dat is weinig: het voorgestelde model ({{ default_size }}) heeft {{ min_memory }} GB nodig. Het kan traag zijn of niet starten; probeer het toch, of kies bij stap 3 een kleiner model (het advies wordt dan minder goed).{% endif %}
+        {% else %}Dat is weinig: het voorgestelde model ({{ default_size }}) heeft {{ min_memory }} GB nodig. Het kan traag zijn of niet starten; probeer het toch, of kies bij stap 3 een kleiner model (het overzicht wordt dan minder goed).{% endif %}
       </p>
       {% else %}
       <p class="wizard-check is-warning">Het werkgeheugen van deze laptop kon niet worden uitgelezen. Het voorgestelde model heeft {{ min_memory }} GB nodig.</p>
       {% endif %}
-      <p class="muted">Het model gebruikt tijdens het maken van een advies veel geheugen. Sluit zo nodig andere zware programma's.</p>
+      <p class="muted">Het model gebruikt tijdens het maken van een overzicht veel geheugen. Sluit zo nodig andere zware programma's.</p>
     </div>
   </details>
 
@@ -122,9 +122,9 @@
     <div class="wizard-body">
       {% if trial %}
       <p class="wizard-check {% if trial.seconds > slow %}is-warning{% else %}is-ok{% endif %}">De proefvraag werkte: {{ trial.seconds }} seconden.
-        {% if trial.seconds > slow %}Dat is langzaam; een echt advies duurt dan een aantal minuten.{% endif %}</p>
+        {% if trial.seconds > slow %}Dat is langzaam; een echt overzicht duurt dan een aantal minuten.{% endif %}</p>
       {% endif %}
-      <p>Het dashboard stuurt een kleine, verzonnen evaluatie naar <strong>{{ state.model }}</strong> en kijkt of er een bruikbaar advies terugkomt.
+      <p>Het dashboard stuurt een kleine, verzonnen evaluatie naar <strong>{{ state.model }}</strong> en kijkt of er een bruikbaar overzicht terugkomt.
         De eerste keer duurt het langer, omdat Ollama het model dan in het geheugen laadt.</p>
       {% if steps.model %}
       <button class="button" type="button" data-trial="{{ url_for('ai.trial') }}">{% if trial %}Opnieuw proberen{% else %}Proefvraag stellen{% endif %}</button>
@@ -138,10 +138,10 @@
   {# Step 5: done #}
   <div class="wizard-step wizard-done" id="stap-5">
     {% if current == "done" %}
-    <p class="wizard-check is-ok"><strong>Klaar.</strong> Op de pagina van een evaluatie (Evaluaties › Te beoordelen › een verzoek) kies je onderaan het lokale model en klik je op <strong>Advies vragen</strong>.</p>
+    <p class="wizard-check is-ok"><strong>Klaar.</strong> Op de pagina van een evaluatie (Evaluaties › Te beoordelen › een verzoek) kies je onderaan het lokale model en klik je op <strong>Overzicht vragen</strong>.</p>
     <a class="button" href="{{ url_for('pages.evaluations') }}">Naar Evaluaties</a>
     {% else %}
-    <p class="muted">Als alle stappen klaar zijn, kun je bij een evaluatie AI-advies vragen.</p>
+    <p class="muted">Als alle stappen klaar zijn, kun je bij een evaluatie een AI-overzicht vragen.</p>
     {% endif %}
   </div>
 
@@ -174,7 +174,7 @@
   </form>
   {% else %}
   <ol class="wizard-list">
-    <li>Maak een account in de <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Claude Console</a> (of gebruik het account dat de HU je geeft) en zorg dat er tegoed is. Eén advies kost ongeveer 10 tot 30 cent.</li>
+    <li>Maak een account in de <a href="https://platform.claude.com" target="_blank" rel="noopener noreferrer">Claude Console</a> (of gebruik het account dat de HU je geeft) en zorg dat er tegoed is. Eén overzicht kost ongeveer 10 tot 30 cent.</li>
     <li>Maak onder <strong>API keys</strong> een sleutel aan en kopieer hem.</li>
     <li>Zet hieronder het vinkje, plak de sleutel en klik op <strong>Opslaan en controleren</strong>. Het dashboard controleert de sleutel bij Anthropic; dat kost niets.</li>
   </ol>
@@ -191,7 +191,7 @@
 {# F18, F19: the instruction for every AI #}
 <section class="card" id="opdracht" aria-labelledby="prompt-title">
   <h2 id="prompt-title">Opdracht aan de AI</h2>
-  <p class="muted">Deze opdracht gaat mee met elk advies, voor elke AI. Pas hem aan als je iets anders wilt; per vaardigheid kun je aangeven waar de AI extra op moet letten.</p>
+  <p class="muted">Deze opdracht gaat mee met elk overzicht, voor elke AI. Pas hem aan als je iets anders wilt; per vaardigheid kun je aangeven waar de AI extra op moet letten.</p>
   {% if prompt_saved %}<p class="wizard-check is-ok">Opgeslagen.</p>{% endif %}
   <form method="post" action="{{ url_for('ai.prompts_save') }}" class="prompt-form">
     <label class="prompt-main">Algemene opdracht{% if not prompt_is_default %} <span class="muted">(aangepast)</span>{% endif %}

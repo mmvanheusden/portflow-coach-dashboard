@@ -17,6 +17,7 @@ class PanelCase(unittest.TestCase):
         self.app = create_app(self.db_path)
         self.client = self.app.test_client()
         db.set_setting(self.db_path, "portflow_user_name", "Marieke Ploeg")
+        db.set_setting(self.db_path, "evaluations_parts", '["progress", "week_chart", "workload", "to_review", "colleague", "swarm"]')   # spec 065: every part on
         self.conn = sqlite3.connect(self.db_path)
         self.conn.row_factory = sqlite3.Row
         overview.save_semester_period(self.conn, "2026-09-01", "2027-01-31")

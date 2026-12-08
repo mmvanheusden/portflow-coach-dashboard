@@ -11,7 +11,7 @@ from tests.test_ai_advice import AdviceCase, FakeOllama
 from tests.test_app import ShellTestCase
 
 ORDER = [("Verbinding", ["portflow-koppeling", "browsers"]),
-         ("Weergave", ["kleuren", "semesterperiode", "notities"]),   # notities: spec 058, F16
+         ("Weergave", ["kleuren", "semesterperiode", "overzicht", "evaluaties", "notities"]),   # notities: spec 058, F16; evaluaties: spec 065; overzicht: spec 066
          ("AI", ["ai-advies"]),
          ("Onderhoud", ["versie", "data", "demodata", "alles-verwijderen"])]
 

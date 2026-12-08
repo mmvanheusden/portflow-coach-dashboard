@@ -22,6 +22,7 @@ class TimelineCase(unittest.TestCase):
         self.app = create_app(self.db_path)
         self.client = self.app.test_client()
         db.set_setting(self.db_path, "portflow_user_name", USER)
+        db.set_setting(self.db_path, "evaluations_parts", '["progress", "week_chart", "workload", "to_review", "colleague", "swarm"]')   # spec 065: every part on
         conn = self.conn()
         overview.save_semester_period(conn, *PERIOD)
         with conn:

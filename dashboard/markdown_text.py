@@ -1,6 +1,6 @@
 """A small, safe Markdown-to-HTML converter, without a dependency.
 
-Used for the notes (spec 058, F6): on the page Notities, on the student page and in the export.
+Used for the notes (spec 058, F6), the AI advice (spec 064) and the release notes (spec 020, R6).
 All text is escaped first; only the supported formatting becomes HTML, so a note cannot put HTML,
 scripts or links in the page. Anything else (tables, quotes, links) stays readable as plain text.
 """

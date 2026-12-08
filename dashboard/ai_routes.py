@@ -1,4 +1,4 @@
-"""Spec 040: the wizard "AI-advies instellen" (F12), the settings (F11) and the advice on the
+"""Spec 040: the wizard "AI-overzicht instellen" (F12), the settings (F11) and the advice on the
 evaluation page (F1-F10)."""
 
 from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, url_for
@@ -79,7 +79,7 @@ def _trial(database: str, model: str) -> dict | None:
 
 @bp.get("/instellingen/ollama")
 def settings_status():
-    """Spec 050: the content of the section AI-advies in Instellingen (spec 040, F11, F27-F33; spec 042),
+    """Spec 050: the content of the section AI-overzicht in Instellingen (spec 040, F11, F27-F33; spec 042),
     loaded by app.js after the page, so Instellingen does not wait for a stopped Ollama."""
     database = _database()
     state = readiness(database)   # writes the log first (spec 042)
@@ -112,7 +112,7 @@ def setup():
     order = ["memory", "ollama", "model", "trial"]
     current = next((s for s in order[1:] if not steps[s]), "done")
     return render_template(
-        "ai_setup.html", page={"title": "AI-advies instellen", "label": "Instellingen › AI-advies"}, active="settings",
+        "ai_setup.html", page={"title": "AI-overzicht instellen", "label": "Instellingen › AI-overzicht"}, active="settings",
         state=state, steps=steps, current=current, memory=memory, min_memory=ollama.MIN_MEMORY_GB,
         system=ollama.system_name(), trial=trial, slow=SLOW_SECONDS, download_url=ollama.DOWNLOAD_URL,
         default_model=ollama.DEFAULT_MODEL, default_size=ollama.DEFAULT_MODEL_SIZE,
@@ -169,7 +169,7 @@ def laptop_save():
     db.set_setting(database, ollama.S_CONTEXT, context)
     db.set_setting(database, ollama.S_UNLOAD, "1" if request.form.get("vrijgeven") == "1" else "")
     ai_log.add(database, "Instellingen", True, f"Laptop: {threads} van {ollama.cores()} kernen, materiaal {context}, "
-               f"model na het advies {'uit het geheugen' if request.form.get('vrijgeven') == '1' else 'nog 5 minuten geladen'}, "
+               f"model na het overzicht {'uit het geheugen' if request.form.get('vrijgeven') == '1' else 'nog 5 minuten geladen'}, "
                f"wachten op het model hoogstens {wait} min")
     return redirect(url_for("pages.settings", laptop="ok") + "#ai-laptop")
 
@@ -260,9 +260,8 @@ def prompts_save():
 
 # The advice on the evaluation page -----------------------------------------------------------------
 
-def card_context(conn, request_id: int, judgment: dict | None = None, error: str = "") -> dict:
-    """What the advice card needs (F1-F10, F24-F26). `judgment` and `error`: a form that was sent
-    back because the own judgment was not complete (F24)."""
+def card_context(conn, request_id: int) -> dict:
+    """What the card needs (spec 040, F1-F10; spec 067)."""
     database = _database()
     from datetime import date
     start, end, _ = semester_period(conn, date.today())
@@ -279,15 +278,13 @@ def card_context(conn, request_id: int, judgment: dict | None = None, error: str
         chosen = ai_advice.choice_key("lokaal", ai_advice.settings(database)[1])
     if chosen not in {s["key"] for s in services}:
         chosen = services[0]["key"] if services else ""
-    skills = [{"code": s["code"], "name": s["name"], "assessor": s["assessor"]} for s in data["skills"]] if data else []
-    own = judgment if judgment is not None else ai_advice.saved_judgment(conn, request_id)
+    assessors = {s["code"]: s["assessor"] for s in data["skills"]} if data else {}   # spec 067, F2
     import time
     progress = ai_advice.progress_view(job, time.time()) if job and job.get("state") == "running" else None   # F34
     return {"advice_request_id": request_id, "advice": advice, "advice_job": job, "advice_progress": progress,
             "advice_ready": readiness(database), "advice_services": services, "advice_choice": chosen,
-            "advice_counts": ai_advice.overview(data) if data else None,
-            "judgment_skills": skills, "judgment": own, "judgment_error": error,
-            "judgment_complete": ai_advice.judgment_complete([s["code"] for s in skills], own)}
+            "advice_counts": ai_advice.overview(data) if data else None, "advice_assessors": assessors,
+            "max_images": ai_advice.MAX_IMAGES}
 
 
 @bp.get("/evaluaties/<int:request_id>/advies")
@@ -295,13 +292,10 @@ def advice_card(request_id: int):
     return render_template("_ai_advice.html", **card_context(get_db(), request_id))
 
 
-JUDGMENT_MISSING = "Vul eerst bij elke vaardigheid je eigen niveau en een toelichting in."
-
-
 @bp.post("/evaluaties/<int:request_id>/advies")
 def advice_start(request_id: int):
-    """F1, F9: ask (or ask again) for an advice; it is made in the background (F4). F24: only with a
-    complete own judgment, which is kept (F26) and sent with it (F25)."""
+    """F1, F9: ask (or ask again) for an overview; it is made in the background (F4). Spec 067, F1:
+    no own judgment first."""
     conn = get_db()
     if not conn.execute("SELECT 1 FROM evaluations WHERE review_request_id = ? LIMIT 1", (request_id,)).fetchone():
         abort(404)
@@ -309,18 +303,8 @@ def advice_start(request_id: int):
     services = {s["key"] for s in ai_advice.available(_database(), _user())}
     if choice not in services and not (choice == "lokaal" and ai_advice.choice_key("lokaal", ai_advice.settings(_database())[1]) in services):
         abort(400)
-    from datetime import date
-    start, end, _ = semester_period(conn, date.today())
-    data = evaluation_page.build(conn, request_id, date.today(), start, end)
-    codes = data["codes"] if data else []
-    judgment = ai_advice.judgment_from_form(codes, request.form)
-    if not ai_advice.judgment_complete(codes, judgment):
-        if request.headers.get("X-Requested-With") == "fetch":
-            return render_template("_ai_advice.html", **card_context(conn, request_id, judgment, JUDGMENT_MISSING))
-        abort(400)
-    ai_advice.save_judgment(_database(), request_id, judgment)
     service, model = ai_advice.parse_choice(choice, _database())
-    current_app.extensions["ai_jobs"].start(request_id, service, model, judgment)
+    current_app.extensions["ai_jobs"].start(request_id, service, model)
     if request.headers.get("X-Requested-With") == "fetch":
         return advice_card(request_id)
     return redirect(url_for("pages.evaluation_page", request_id=request_id) + "#ai-advies")
