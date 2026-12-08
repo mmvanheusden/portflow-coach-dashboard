@@ -63,7 +63,7 @@
       <p class="muted">Vul eerst zelf per vaardigheid een niveau en een toelichting in. Daarna kun je het advies vragen; de AI vergelijkt zijn advies met jouw oordeel.</p>
       {% for s in judgment_skills %}{% set own = judgment.get(s.code) or {} %}
       <div class="ai-judgment-skill">
-        <label class="ai-judgment-level"><span><span class="skill-code">{{ s.code }}</span> {{ s.name }} <span class="muted">({{ s.assessor }})</span></span>
+        <label class="ai-judgment-level"><span><span class="skill-code skill-{{ skill_category.get(s.code) }}">{{ s.code }}</span> {{ s.name }} <span class="muted">({{ s.assessor }})</span></span>
           <select name="oordeel_niveau_{{ s.code }}" required>
             <option value="" {% if own.level is none %}selected{% endif %}>Niveau…</option>
             {% for n in range(5) %}<option value="{{ n }}" {% if own.level == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
@@ -90,7 +90,7 @@
   <div class="ai-advice-skills">
     {% for s in advice.skills %}
     <article class="ai-advice-skill">
-      <h3><span class="skill-code">{{ s.code }}</span> {{ s.name }}
+      <h3><span class="skill-code skill-{{ skill_category.get(s.code) }}">{{ s.code }}</span> {{ s.name }}
         {% if s.own %}<span class="ai-advice-own" title="Jouw oordeel">jij: niveau {{ s.own.level }}</span>{% endif %}
         <span class="ai-advice-level{% if not s.own %} is-alone{% endif %}" title="Voorgesteld niveau (AI)">advies: niveau {{ s.level }}</span></h3>
       <p>{{ s.reasoning }}</p>

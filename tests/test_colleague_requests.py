@@ -44,7 +44,7 @@ class TestColleagueRequests(PageCase):
         self.assertIn('href="/evaluaties/8"', card)
         self.assertIn('href="/evaluaties/9"', card)
         self.assertIn('<span class="to-review-with">bij Ruben de Haan</span>', card)
-        self.assertEqual(re.findall(r'class="skill-code"[^>]*>([A-Z]+)<', card), ["BD", "KO", "PL"])
+        self.assertEqual(re.findall(r'class="skill-code[^"]*"[^>]*>([A-Z]+)<', card), ["BD", "KO", "PL"])
 
     def test_follows_who(self):   # F3
         conn = self.conn()

@@ -124,6 +124,9 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 | 054 | [Volledige stand van één student exporteren](054-student-exporteren/spec.md) | `klaar` |
 | 058 | [Notities](058-notities/spec.md) | `klaar` |
 | 059 | [Zelfassessment apart van de evaluaties](059-zelfassessment-apart/spec.md) | `klaar` (nog niet met echte Portflow-gegevens bekeken) |
+| 060 | [Gebruikersmenu rechtsboven met Portflow-foto](060-gebruikersmenu-rechtsboven/spec.md) | `in bouw` (op basis van pull request #17 van Morris; gebouwd en getest, nog niet door de gebruiker bekeken) |
+| 061 | [Zijbalk inklappen](061-zijbalk-inklappen/spec.md) | `in bouw` (op basis van pull request #17 van Morris; gebouwd en getest, nog niet door de gebruiker bekeken) |
+| 062 | [Vaardigheidsbadges in de LEF-kleur](062-vaardigheidsbadges-kleur/spec.md) | `in bouw` (op basis van pull request #17 van Morris; gebouwd en getest, nog niet door de gebruiker bekeken) |
 
 ## Kandidaten
 

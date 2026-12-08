@@ -59,3 +59,4 @@ Geen eigen ontwerp. De schakelaar in het gebruikersmenu; de balk zoals de demoba
 
 - 2026-11-18 – spec aangemaakt op verzoek van de gebruiker; vragen beantwoord; status uitgewerkt
 - 2026-11-18 – gebouwd: `dashboard/hide_names.py` (vervanging na het renderen van elke pagina, alleen hele woorden, ook HTML- en JSON-vormen; nummers in de rondjes), schakelaar in het gebruikersmenu, balk bovenaan; bij opslaan van Student bewerken blijft de echte naam bewaard. Gevonden bij het controleren: de eigen naam van de gebruiker stond als afzender bij een verzoek en werd "Student 140", en een student stond ook bij de coaches; nu opgelost zoals hierboven. Tests in `tests/test_hide_names.py`; in de browser op 10 pagina's met echte gegevens gecontroleerd dat geen studentnaam meer voorkomt. Status klaar
+- 2026-12-08 – F1: de schakelaar staat in het gebruikersmenu achter de avatar rechtsboven, niet meer linksonder ([spec 060](../060-gebruikersmenu-rechtsboven/spec.md))

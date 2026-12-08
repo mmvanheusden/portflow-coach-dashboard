@@ -29,7 +29,7 @@
       </p>
       <p class="evaluation-skills" data-live="eval-skills">
         {% if data.full_assessment %}<span class="mark-assessment">Assessment ingeleverd</span>
-        {% elif data.codes %}{% for code in data.codes %}<span class="skill-code" title="{{ skill_names[code] }}">{{ code }}</span>{% endfor %}
+        {% elif data.codes %}{% for code in data.codes %}<span class="skill-code skill-{{ skill_category.get(code) }}" title="{{ skill_names[code] }}">{{ code }}</span>{% endfor %}
         {% elif data.no_skills %}<span class="no-skills" title="{{ data.no_skills[1] }}">{{ data.no_skills[0] }}</span>{# spec 041, F10 #}{% endif %}
       </p>
     </div>
@@ -80,7 +80,7 @@
 {% for s in data.skills %}
 <section class="card evaluation-skill-card" id="vaardigheid-{{ s.code }}" aria-labelledby="skill-{{ s.code }}-title">
   <div class="evaluation-skill-head cat-line-{{ s.category }}">
-    <h2 id="skill-{{ s.code }}-title"><span class="skill-code">{{ s.code }}</span> {{ s.name }}</h2>
+    <h2 id="skill-{{ s.code }}-title"><span class="skill-code skill-{{ skill_category.get(s.code) }}">{{ s.code }}</span> {{ s.name }}</h2>
     <dl class="evaluation-levels" data-live="eval-levels-{{ s.code }}">
       <div><dt>Beoordeelt</dt><dd>{{ s.assessor }}</dd></div>
       <div><dt>Student vraagt</dt><dd><strong>{{ level_text(s.claimed) }}</strong></dd></div>
