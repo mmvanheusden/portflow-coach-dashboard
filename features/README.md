@@ -122,12 +122,17 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 | 052 | [Te beoordelen door collega](052-te-beoordelen-door-collega/spec.md) | `klaar` |
 | 053 | [Instellingen ordenen: inklapbare secties](053-instellingen-ordenen/spec.md) | `klaar` |
 | 054 | [Volledige stand van één student exporteren](054-student-exporteren/spec.md) | `klaar` |
+| 055 | [Evaluatie invullen op de evaluatiepagina](055-evaluatie-invullen/spec.md) | `uitgewerkt` (op basis van pull request #15 van Morris) |
+| 056 | [Evaluaties als beeswarm op Overzicht](056-beeswarm-evaluaties/spec.md) | `uitgewerkt` (op basis van pull request #15 van Morris) |
+| 057 | [Werkvoorraad: binnen, nagekeken en open](057-werkvoorraad/spec.md) | `uitgewerkt` (op basis van pull request #15 van Morris) |
 | 058 | [Notities](058-notities/spec.md) | `klaar` |
 | 059 | [Zelfassessment apart van de evaluaties](059-zelfassessment-apart/spec.md) | `klaar` (nog niet met echte Portflow-gegevens bekeken) |
 | 060 | [Gebruikersmenu rechtsboven met Portflow-foto](060-gebruikersmenu-rechtsboven/spec.md) | `klaar` (op basis van pull request #17 van Morris) |
 | 061 | [Zijbalk inklappen](061-zijbalk-inklappen/spec.md) | `klaar` (op basis van pull request #17 van Morris) |
 | 062 | [Vaardigheidsbadges in de LEF-kleur](062-vaardigheidsbadges-kleur/spec.md) | `klaar` (op basis van pull request #17 van Morris) |
 | 063 | [Live bijwerken en automatisch verversen](063-live-bijwerken/spec.md) | `klaar` (op basis van pull request #16 van Morris) |
+| 064 | [Opmaak in het AI-advies tonen](064-opmaak-ai-advies/spec.md) | `uitgewerkt` (op basis van pull request #15 van Morris, daar 059) |
+| 065 | [Zelf kiezen wat er op Evaluaties staat](065-evaluaties-indelen/spec.md) | `uitgewerkt` |
 
 ## Kandidaten
 

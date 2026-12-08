@@ -1,0 +1,68 @@
+# 064 – Opmaak in het AI-advies tonen
+
+**Status:** uitgewerkt <!-- idee | uitgewerkt | in bouw | klaar -->
+**Laatst bijgewerkt:** 2026-12-08
+
+## Doel
+
+Als **coach** of **gildemeester** wil ik het AI-advies en de antwoorden op mijn vervolgvragen leesbaar zien, met vette tekst, opsommingen en kopjes, zodat ik niet tussen losse tekens als `**` en `- ` hoef te lezen.
+
+De modellen (Claude, en lokale modellen als Ministral) schrijven hun antwoorden in Markdown. Het dashboard toont die nu als platte tekst, met de opmaaktekens erin (zie het onderzoek in [spec 040](../040-ai-advies-niveau/spec.md#onderzoek-welk-model-2026-11-22)).
+
+Bouwt voort op het blok "Advies (AI)" van [spec 040](../040-ai-advies-niveau/spec.md). Overgenomen uit pull request #15 van Morris (daar spec 059; 059 is hier Zelfassessment apart).
+
+## Gebruikers
+
+- [x] Coach
+- [x] Gildemeester
+- Geen verschil.
+
+## Betrokken begrippen
+
+- Geen nieuwe; zie [spec 040](../040-ai-advies-niveau/spec.md).
+
+## Functionele eisen
+
+- [ ] **F1 – Opmaak tonen.** In het advies per vaardigheid (de uitleg, "Vergeleken met jouw oordeel" en "Nog te laten zien") en in de antwoorden op vervolgvragen wordt Markdown als opmaak getoond.
+  - *Acceptatie:* gegeven een antwoord met `**vet**`, dan staat er **vet** (zonder sterretjes).
+- [ ] **F2 – Welke opmaak.** Ondersteund: alinea's (lege regel), regeleinden, **vet**, *cursief*, `code`, opsommingen (`-`, `*`, `•`) en genummerde lijsten (`1.`), kopjes (`#` t/m `####`, getoond als kleine tussenkop, niet groter dan de koppen van het blok) en een horizontale lijn (`---`).
+  - *Acceptatie:* gegeven een antwoord met een kopje, een opsomming en een genummerde lijst, dan staan die als kopje, lijst met bolletjes en genummerde lijst op het scherm.
+- [ ] **F3 – Veilig.** Het model kan geen HTML, scripts of links in de pagina krijgen: alle tekst wordt eerst ge-escaped; alleen de opmaak uit F2 wordt HTML. Links (`[tekst](url)`) en afbeeldingen worden als gewone tekst getoond.
+  - *Acceptatie:* gegeven een antwoord met `<script>` of `<b>`, dan staan die tekens letterlijk op het scherm en wordt er niets uitgevoerd.
+- [ ] **F4 – Onbekende opmaak blijft leesbaar.** Wat niet in F2 staat (tabellen, citaten met `>`, losse sterretjes) wordt als gewone tekst getoond; er verdwijnt geen tekst.
+  - *Acceptatie:* gegeven `3 * 4 = 12` of een Markdown-tabel, dan staat de tekst onveranderd (met regeleinden) op het scherm.
+- [ ] **F5 – Bestaande adviezen.** Al opgeslagen adviezen en gesprekken worden ook met opmaak getoond; er hoeft niets opnieuw gevraagd te worden.
+  - *Acceptatie:* een advies van vóór deze functie toont na het herladen van de pagina de opmaak.
+- [ ] **F6 – Eigen vragen met opmaak.** Ook de vervolgvragen die de gebruiker zelf stuurt worden met de opmaak van F2 getoond, op dezelfde veilige manier (F3), ook terwijl het antwoord nog wordt gemaakt.
+  - *Acceptatie:* gegeven een vraag met `**PL**` en een opsomming, dan staat in het gesprek **PL** en een lijst met bolletjes.
+
+### Buiten scope
+
+- Klikbare links, tabellen, afbeeldingen, syntaxkleuring van code.
+- De prompt aanpassen zodat het model geen opmaak gebruikt.
+- Het AI-overzicht zonder niveau en de thema's uit dezelfde pull request (Morris' specs 061, 062).
+
+## Schermen
+
+Geen nieuw ontwerp: het blok "Advies (AI)" van [spec 040](../040-ai-advies-niveau/spec.md), sinds [spec 055](../055-evaluatie-invullen/spec.md) in het tabblad AI-advies. Lijsten, kopjes en vet volgen de typografie van [design-system.md](../../docs/design-system.md#typografie) (lettergrootte 14px zoals de huidige tekst; kopjes vet, 14–15px).
+
+## Data
+
+- **Bron:** het opgeslagen advies en de gesprekken van spec 040; geen Portflow.
+- **Privacy:** niets nieuws; de tekst blijft op de laptop.
+
+## Technische eisen
+
+- Geen nieuwe dependency: een kleine eigen omzetter in Python (`dashboard/markdown_text.py`), als Jinja-filter `markdown` in de templates. De releasenote (spec 020, R6; nu `updates.notes_html`) gebruikt dezelfde omzetter, zodat de opmaak op één plek staat; codeblokken in de releasenote blijven werken.
+- Escapen eerst (`markupsafe.escape`), daarna opmaak toevoegen; het filter geeft `Markup` terug. De opmaak wordt bij het tonen gemaakt; de opgeslagen tekst blijft ongewijzigd (F5).
+- Live bijgewerkte antwoorden ([spec 063](../063-live-bijwerken/spec.md)) krijgen dezelfde opmaak (de server stuurt de opgemaakte HTML mee).
+- Tests in `tests/test_markdown_text.py` voor F1–F4 en F6, met onschuldige voorbeeldtekst.
+
+## Open vragen
+
+- [x] Akkoord met deze set opmaak (F2) en dat links niet klikbaar worden (F3)? Ja (2026-11-24, bij Morris; overgenomen 2026-12-08).
+
+## Logboek
+
+- 2026-11-24 – spec gemaakt en gebouwd door Morris (later hernummerd tot 059 in pull request #15)
+- 2026-12-08 – overgenomen in deze repository als 064 (059 is hier al in gebruik). Status uitgewerkt
