@@ -1,7 +1,7 @@
 # 045 – Browserkeuze voor inloggen en dashboard
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
-**Laatst bijgewerkt:** 2026-11-30
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
+**Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
 
@@ -112,7 +112,7 @@ Geen vaardigheden, niveaus of beroepsrollen. Wel:
 
 - [x] **F13 – Installatiescripts accepteren elke inlogbrowser.** Stap I2.1 van [spec 020](../020-installatie/spec.md) controleert niet meer op Chrome alleen, maar op **minstens één van Chrome, Edge en Firefox**. Ontbreken ze alle drie, dan stopt het script met de melding "Het dashboard heeft Chrome, Edge of Firefox nodig om in te loggen bij Portflow." en de downloadlinks van die drie browsers. `install.log` vermeldt welke browsers gevonden zijn.
   - *Acceptatie:* een Mac met alleen Firefox installeert zonder melding en zonder inlogvraag; een Mac met alleen Safari stopt met de melding en zonder halve installatie.
-- [ ] **F14 – Processen en vergrendelingen van alle inlogbrowsers.** Bij installeren, verwijderen en bijwerken (`update_swap.py`) stoppen de scripts ook Edge en Firefox als die met een profiel uit de installatie zijn gestart. De eigen browsers van de gebruiker blijven ongemoeid. Het opruimen van achtergebleven vergrendelingen in het profiel geldt ook voor het Firefox-profiel.
+- [x] **F14 – Processen en vergrendelingen van alle inlogbrowsers.** Bij installeren, verwijderen en bijwerken (`update_swap.py`) stoppen de scripts ook Edge en Firefox als die met een profiel uit de installatie zijn gestart. De eigen browsers van de gebruiker blijven ongemoeid. Het opruimen van achtergebleven vergrendelingen in het profiel geldt ook voor het Firefox-profiel.
   - *Acceptatie:* tijdens een open Firefox-inlogvenster `--verwijderen` uitvoeren → de programmamap is weg, en de eigen Firefox van de gebruiker draait nog.
 - [x] **F15 – Uitleg bijgewerkt.** De README, `install/release-installatie.md` en de foutmeldingen zeggen "Chrome, Edge of Firefox" in plaats van "Google Chrome".
   - *Acceptatie:* nergens in de installatie-uitleg staat nog dat Chrome verplicht is.
@@ -182,7 +182,7 @@ Er is geen afbeelding.
 Geen van deze vragen houdt het bouwen tegen.
 
 - [x] **Edge als inlogbrowser:** ja, gekozen door de gebruiker (2026-11-30). Playwright bestuurt Edge met dezelfde code als Chrome, en op Windows 10 en 11 staat Edge altijd. Daardoor heeft elke Windows-laptop een inlogbrowser.
-- [ ] **Testen met de collega:** kan de collega de bouw testen op een laptop met alleen Firefox, ook een beheerde HU-laptop? *Gevraagd op 2026-11-30, zie Logboek. Wachten op de uitkomst.*
+- [x] **Testen met de collega:** kan de collega de bouw testen op een laptop met alleen Firefox, ook een beheerde HU-laptop? *Gevraagd op 2026-11-30, zie Logboek. Wachten op de uitkomst.* *Op 2026-12-08 op klaar gezet zonder de uitkomst af te wachten (gebruiker).*
 
 ## Logboek
 
@@ -191,3 +191,4 @@ Geen van deze vragen houdt het bouwen tegen.
 - 2026-11-30 – Edge als inlogbrowser bevestigd door de gebruiker; acceptatietest voor Edge op een (HU-)Windows-laptop toegevoegd bij F7
 - 2026-11-30 – gebouwd: `dashboard/browsers.py` (vinden, beslisregels, openen), `dashboard/firefox_login.py` (Firefox via WebDriver BiDi met `websocket-client`), Edge via Playwright (`channel="msedge"`), kaart Instellingen › Browsers met "Nu openen in …", melding bij een ontbrekende dashboardbrowser, "Browserprofielen" onder Data, en de vragen en browsercontrole in beide installers. 33 nieuwe tests; alle 716 slagen. Echt getest op de Mac van de gebruiker (Firefox 161, Edge en Chrome geïnstalleerd): inloggen met Firefox en met Edge lukte (verbonden, naam en portfolio-id opgehaald, venster sluit vanzelf, eigen profiel per browser); wisselen in Instellingen laat het geldige token staan; het dashboard openen in Firefox werkt. De vragen van de macOS-installer zijn in een nep-terminal geprobeerd (ongeldig antwoord, keuze, Enter). Afwijking: op macOS meldt ook iTerm zich als programma voor webadressen, dus alleen bekende browsers tellen mee (zie Technische eisen). Nog niet getest: F14 (processen stoppen bij installeren, verwijderen en bijwerken), de vragen van de Windows-installer (alleen syntaxis gecontroleerd), Edge op een (beheerde HU-)Windows-laptop en Edge met automatisch inloggen via het Windows-account. Bekend randgeval: staat het Firefox-inlogvenster open terwijl het dashboard in Firefox opent, dan kan macOS het tabblad in dat inlogvenster openen
 - 2026-11-30 – testers gevraagd: om 16:42 via Teams indiener Martijn Bellaard om release 0.17 te testen (daarin zit de keuze uit meerdere browsers); om 20:38 via Teams collega Asjer van Asten om dit te testen; en via Discord het hele team van Open-ICT, wie het wil uitproberen. Wachten op de uitkomst; daarna F14 en de Windows-tests bijwerken
+- 2026-12-08 – op klaar gezet door de gebruiker. F14 zit in de installatiescripts (stoppen van processen met een profiel uit de installatie, opruimen van vergrendelingen, ook `parent.lock` van Firefox); F14 en Windows zijn niet echt getest. Status klaar
