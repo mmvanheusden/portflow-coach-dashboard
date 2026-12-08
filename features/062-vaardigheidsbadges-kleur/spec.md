@@ -1,6 +1,6 @@
 # 062 – Vaardigheidsbadges in de LEF-kleur
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -52,3 +52,4 @@ Geen eigen ontwerp; badge-stijl zoals nu, alleen de kleur verandert.
 - 2026-12-07 – gebouwd: klassen `skill-product`, `skill-social`, `skill-personal` op elke `.skill-code` in de app (de statische export had al een eigen categoriestreep en blijft ongewijzigd). Contrast tekst/achtergrond 6,3–7,0. Getest en met een screenshot bekeken; status klaar
 - 2026-12-08 – overgenomen uit [pull request #17](https://github.com/petersnoek-hu/portflow-coach-dashboard/pull/17) van Morris (daar spec 066); hernummerd naar 062 en op main gebouwd
 - 2026-12-08 – getest (1074 tests) en in de browser bekeken met een kopie van de echte database; wacht op controle door de gebruiker
+- 2026-12-08 – door de gebruiker bekeken en goedgekeurd; status klaar

@@ -1,6 +1,6 @@
 # 060 – Gebruikersmenu rechtsboven met Portflow-foto
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -69,3 +69,4 @@ Geen eigen ontwerp. Bovenbalk zoals in [`screenshots/kompas-dashboard-ontwerp.pn
 - 2026-12-07 – op melding van de gebruiker: de foto kwam niet na opnieuw opstarten met een nog geldig token; F4 uitgebreid met ophalen bij het opstarten
 - 2026-12-08 – overgenomen uit [pull request #17](https://github.com/petersnoek-hu/portflow-coach-dashboard/pull/17) van Morris (daar spec 064); hernummerd naar 060 en op main gebouwd
 - 2026-12-08 – getest (1074 tests) en in de browser bekeken met een kopie van de echte database; wacht op controle door de gebruiker
+- 2026-12-08 – door de gebruiker bekeken en goedgekeurd; status klaar
