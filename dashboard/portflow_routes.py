@@ -4,6 +4,8 @@ from urllib.parse import urlencode
 
 from flask import Blueprint, Response, abort, current_app, jsonify, redirect, render_template, request, url_for
 
+from .portflow_fetch import save_auto_refresh
+
 bp = Blueprint("portflow", __name__, url_prefix="/portflow")
 
 
@@ -24,12 +26,22 @@ def back(open_panel: bool = False):
 
 @bp.get("/status")
 def status():
-    """Live status for app.js (F14): state plus freshly rendered pieces of the page."""
-    portflow = connection().status()
-    fetch = current_app.extensions["fetcher"].status()
-    context = {"portflow": portflow, "fetch": fetch, "portflow_open": False,
-               "next_path": request.args.get("pad", "/")}
-    return jsonify(
+    """Live status (F14): state plus freshly rendered pieces of the page. app.js gets the same
+    through /events (spec 063); this route stays for a quick look and the tests."""
+    return jsonify(live_status(request.args.get("pad", "/")))
+
+
+def raw_status() -> tuple[dict, dict]:
+    """The connection and the fetch round, before rendering (spec 063: to see whether anything changed)."""
+    return connection().status(), current_app.extensions["fetcher"].status()
+
+
+def live_status(next_path: str = "/", raw: tuple[dict, dict] | None = None) -> dict:
+    """The status of the top bar with its HTML. Spec 063: app.js fills the "next" fields of the
+    forms in it with the path of its own tab, so the same HTML serves every tab."""
+    portflow, fetch = raw or raw_status()
+    context = {"portflow": portflow, "fetch": fetch, "portflow_open": False, "next_path": next_path}
+    return dict(
         state=portflow["state"],
         poll_ms=1500 if fetch["running"] else portflow["poll_ms"],
         fetch_running=fetch["running"],
@@ -100,4 +112,6 @@ def disconnect():
 @bp.post("/instellingen")
 def save_settings():
     connection().save_settings(request.form.get("canvas_url", ""), request.form.get("always_visible") == "1")
+    save_auto_refresh(current_app.config["DATABASE"], request.form.get("auto_refresh") == "1",
+                      request.form.get("auto_refresh_minutes"))   # spec 063, F7
     return redirect(url_for("pages.settings", _anchor="portflow-koppeling"))   # spec 053, F9

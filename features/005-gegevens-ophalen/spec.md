@@ -43,7 +43,7 @@ Het studentenoverzicht (spec 001) haalt zelf niets op; deze spec doet dat. Hoe d
 
 ### Wanneer
 
-- [x] **F5 – Alleen handmatig.** De app haalt **niet** vanzelf op: niet bij het starten en niet na het toevoegen van studenten. De pagina's tonen altijd de laatst bewaarde gegevens.
+- [x] **F5 – Alleen handmatig.** De app haalt **niet** vanzelf op: niet bij het starten en niet na het toevoegen van studenten. De pagina's tonen altijd de laatst bewaarde gegevens. *Gewijzigd 2026-12-08 door [spec 063](../063-live-bijwerken/spec.md), F7–F11: terwijl de app draait, haalt hij met de instelling Automatisch verversen (standaard aan, elk uur) vanzelf de studenten van Overzicht op; niet bij het starten.*
   - *Acceptatie:* de app start met een geldig token → er worden geen evaluaties opgehaald; na het toevoegen van 3 studenten ook niet.
 - [x] **F6 – Knop "Verversen".** In de bovenbalk staat naast de Portflow-status ([spec 003](../003-portflow-verbinden/spec.md), F12) een knop **"Verversen"**. Een klik start een ophaalronde voor alle gevolgde studenten. *Gewijzigd 2026-11-23 door [spec 041](../041-verversen-contextueel/spec.md): op een pagina met studenten alleen de studenten van het scherm.* Tijdens een ronde is de knop uitgeschakeld; een tweede ronde start niet zolang de eerste loopt.
   - *Acceptatie:* twee keer snel klikken start één ronde.
@@ -116,3 +116,4 @@ Er is geen eigen ontwerp. De knop "Verversen" en "Bijgewerkt om …" staan in de
 - 2026-11-23 – F6 gewijzigd door [spec 041](../041-verversen-contextueel/spec.md): Verversen haalt op een pagina met studenten alleen de studenten van het scherm op, en werkt het scherm bij zonder herladen
 - 2026-11-30 – F3 aangevuld door [spec 046](../046-ingediend-bij-collega/spec.md), F10: de status van elk verzoek, ook aan andere beoordelaars, komt nu uit `GET /portfolios/{id}/progress-review/requests`; `review_request_scored` bleek altijd `true` en zei dus niets over "beoordeeld". Daardoor verscheen een open verzoek aan een collega nooit als `?`
 - 2026-12-01 – F4 aangevuld door [spec 047](../047-sneller-verversen/spec.md): een student wordt alleen volledig opgehaald (en vervangen) als zijn reviews of verzoeken in Portflow sinds de vorige volledige ronde zijn veranderd; Shift+klik haalt alles op. Het icoon van Verversen draait nu tegen de klok in, zoals de pijlen
+- 2026-12-08 – F5 gewijzigd door [spec 063](../063-live-bijwerken/spec.md): automatisch verversen als instelling, standaard aan

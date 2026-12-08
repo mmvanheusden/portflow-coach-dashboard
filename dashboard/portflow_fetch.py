@@ -13,7 +13,7 @@ import re
 import uuid
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 from . import db, portflow_api, portflow_link, staff, student_intake
@@ -25,6 +25,12 @@ MAX_WORKERS = 8  # architectuur.md#verversen
 S_LAST_FETCH = "fetch_last_finished"
 S_REQUESTS_FETCHED = "requests_last_fetched"   # spec 030, F5
 S_LAST_FETCH_FAILED = "fetch_last_failed"   # JSON list of student names
+S_LAST_FETCH_AUTOMATIC = "fetch_last_automatic"   # spec 063, F11: "1" when the last round started by itself
+S_AUTO_REFRESH = "auto_refresh"                  # spec 063, F7: "0" = off; on by default
+S_AUTO_REFRESH_MINUTES = "auto_refresh_minutes"  # spec 063, F7: the interval
+AUTO_REFRESH_CHOICES = [(30, "elke 30 minuten"), (60, "elk uur"), (120, "elke 2 uur"), (240, "elke 4 uur")]
+AUTO_REFRESH_DEFAULT = 60
+WAKE_GAP = timedelta(minutes=2)   # spec 063, F9: a longer pause between two checks means the laptop slept
 S_LAST_CHANGED = "fetch_last_changed"      # spec 047, F6: students fetched fully ('' after Shift+click)
 
 MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
@@ -267,6 +273,21 @@ def _spawn(target: Callable[[], None]) -> None:
     threading.Thread(target=target, daemon=True).start()
 
 
+def auto_refresh_setting(database: str) -> tuple[bool, int]:
+    """Spec 063, F7: (on, minutes); on and every hour unless the user chose otherwise."""
+    minutes = db.get_setting(database, S_AUTO_REFRESH_MINUTES)
+    choices = [m for m, _ in AUTO_REFRESH_CHOICES]
+    minutes = int(minutes) if minutes and minutes.isdigit() and int(minutes) in choices else AUTO_REFRESH_DEFAULT
+    return db.get_setting(database, S_AUTO_REFRESH) != "0", minutes
+
+
+def save_auto_refresh(database: str, enabled: bool, minutes: str | None) -> None:
+    """Spec 063, F7: an unknown interval keeps the one that was saved."""
+    db.set_setting(database, S_AUTO_REFRESH, "1" if enabled else "0")
+    if minutes and minutes.isdigit() and int(minutes) in [m for m, _ in AUTO_REFRESH_CHOICES]:
+        db.set_setting(database, S_AUTO_REFRESH_MINUTES, minutes)
+
+
 class Fetcher:
     def __init__(self, database: str, connection, *, api=portflow_api, spawn=_spawn,
                  now: Callable[[], datetime] = lambda: datetime.now(timezone.utc), retry: dict | None = None):
@@ -283,11 +304,16 @@ class Fetcher:
         self.fetched: set[int] = set()   # spec 039: the students done in this round
         self.skipped = 0                 # spec 047: students left alone in this round (unchanged)
         self.full = False                # spec 047, F4: Shift+click round
+        self.started_at: datetime | None = None   # spec 063, F9: when the last round started
+        self.booted_at = now()                    # spec 063, F9: no automatic round right after start-up
+        self.woke_at: datetime | None = None      # spec 063, F9: nor right after waking from sleep
+        self._last_check: datetime | None = None
         self._lock = threading.Lock()
 
     # Starting -------------------------------------------------------------
 
-    def start(self, student_ids: list[int] | None = None, *, screen: bool = False, full: bool = False) -> bool:
+    def start(self, student_ids: list[int] | None = None, *, screen: bool = False, full: bool = False,
+              automatic: bool = False) -> bool:
         """F6: start a round; False if one is running or not connected.
         Spec 041: with `screen` (a page that shows students) only `student_ids`, the students on
         the screen, are fetched (plus students added in this round). Without it (a page without
@@ -299,10 +325,41 @@ class Fetcher:
         with self._lock:
             if self.running:
                 return False
+            self.started_at = self.now()     # spec 063, F9: the interval counts from the last round
             self.running, self.done, self.total = True, 0, 0
             self.round, self.fetched, self.skipped, self.full = uuid.uuid4().hex, set(), 0, full
+        db.set_setting(self.database, S_LAST_FETCH_AUTOMATIC, "1" if automatic else "0")   # spec 063, F11
         self.spawn(lambda: self._run(token, student_ids, screen, full))
         return True
+
+    def note_check(self) -> None:
+        """Spec 063, F9: called by the 30-second loop before auto_refresh_due. A much longer pause
+        since the previous call means the laptop slept: the interval then starts again."""
+        now = self.now()
+        if self._last_check is not None and now - self._last_check > WAKE_GAP:
+            self.woke_at = now
+        self._last_check = now
+
+    def auto_refresh_due(self) -> bool:
+        """Spec 063, F7-F10: one interval after the last round (by hand or by itself, also one that
+        failed), after start-up and after waking from sleep; only when the setting is on, while
+        connected with a token that is still valid and nothing runs. Never before the first round
+        (spec 019 starts that one). Called about every 30 s."""
+        now = self.now()
+        enabled, minutes = auto_refresh_setting(self.database)
+        if not enabled:
+            return False
+        connection = self.connection
+        if self.running or not connection.token or getattr(connection, "busy", False):
+            return False
+        expires = getattr(connection, "expires", None)
+        if expires is not None and expires <= now:
+            return False   # F10: never a login window
+        last = db.get_setting(self.database, S_LAST_FETCH)
+        if not last:
+            return False
+        moments = [datetime.fromisoformat(last), self.booted_at] + [m for m in (self.started_at, self.woke_at) if m]
+        return now - max(moments) >= timedelta(minutes=minutes)
 
     def start_first(self) -> bool:
         """Spec 019, F2: after the very first connection the first round starts by itself."""
@@ -325,6 +382,8 @@ class Fetcher:
             changed = db.get_setting(self.database, S_LAST_CHANGED)
             if last and changed:
                 text += " · niets nieuw" if changed == "0" else f" · {changed} nieuw"   # spec 047, F6
+            if last and db.get_setting(self.database, S_LAST_FETCH_AUTOMATIC) == "1":
+                text += " · automatisch"   # spec 063, F11
         return {
             "running": self.running,
             "text": text,

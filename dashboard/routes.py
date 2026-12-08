@@ -13,6 +13,7 @@ from . import (choices, columns as column_data, demo, guilds, overview as overvi
                requests_to_review, semesters as semester_data, staff, student_edit, student_intake, summary, timeline)
 from . import ai_routes, browsers, db, evidence, evidence_files, feedback, hide_names, markdown_text, paths
 from . import notes as note_data
+from .portflow_fetch import AUTO_REFRESH_CHOICES, auto_refresh_setting   # spec 063, F7
 from . import evaluation_panel as evaluation_panel_data
 from . import evaluation_page as evaluation_page_data
 from .db import get_db
@@ -1071,6 +1072,8 @@ def settings():
         version_check=request.args.get("versie") if request.args.get("versie") in ("nieuw", "actueel", "mislukt") else None,
         latest_release=current_app.extensions["updater"].latest(),  # spec 020, U6
         always_visible=connection.always_visible,
+        auto_refresh=dict(zip(("on", "minutes"), auto_refresh_setting(current_app.config["DATABASE"]))),   # spec 063, F7
+        auto_refresh_choices=AUTO_REFRESH_CHOICES,
         browser_choice=browser_settings(),                          # spec 045, F11
         browsers_result=request.args.get("browsers") if request.args.get("browsers") in ("opgeslagen", "geopend") else None,
         # Spec 040, F11 and spec 042: the section AI-advies comes from GET /instellingen/ollama (spec 050).
