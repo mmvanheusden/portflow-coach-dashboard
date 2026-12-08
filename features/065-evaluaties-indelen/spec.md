@@ -1,6 +1,6 @@
 # 065 – Zelf kiezen wat er op Evaluaties staat
 
-**Status:** uitgewerkt <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -22,8 +22,8 @@ Aanvulling van de gebruiker bij het overnemen van pull request #15 van Morris. M
 
 ## Functionele eisen
 
-- [ ] **F1 – Sectie Evaluaties.** In Instellingen komt een sectie **Evaluaties**, in de groep **Weergave** ([spec 053](../053-instellingen-ordenen/spec.md), F5), na Semesterperiode. Ze klapt in en uit zoals de andere secties; de dichte kop toont als samenvatting de onderdelen die aan staan (bijvoorbeeld "Evaluaties per week, werkvoorraad, te beoordelen door mij"; met "· beeswarm op Overzicht" als die aan staat).
-- [ ] **F2 – Keuzes.** De sectie bevat een vinkje per onderdeel, met een knop Opslaan:
+- [x] **F1 – Sectie Evaluaties.** In Instellingen komt een sectie **Evaluaties**, in de groep **Weergave** ([spec 053](../053-instellingen-ordenen/spec.md), F5), na Semesterperiode. Ze klapt in en uit zoals de andere secties; de dichte kop toont als samenvatting de onderdelen die aan staan (bijvoorbeeld "Evaluaties per week, werkvoorraad, te beoordelen door mij"; met "· beeswarm op Overzicht" als die aan staat).
+- [x] **F2 – Keuzes.** De sectie bevat een vinkje per onderdeel, met een knop Opslaan:
 
   | Onderdeel | Waar | Standaard |
   |---|---|---|
@@ -35,13 +35,13 @@ Aanvulling van de gebruiker bij het overnemen van pull request #15 van Morris. M
   | **Te beoordelen door collega** (spec 052) | Evaluaties | uit |
 
   - *Acceptatie:* bij een nieuwe installatie toont Evaluaties: Evaluaties per week, Mijn werkvoorraad en Te beoordelen door mij; Overzicht toont geen beeswarm (spec 066).
-- [ ] **F3 – Volgorde.** Op Evaluaties staan de onderdelen die aan staan altijd in de volgorde van F2: Voortgang, Evaluaties per week, Werkvoorraad, Te beoordelen door mij, Te beoordelen door collega. Een onderdeel dat uit staat, laat geen lege plek of kop achter.
-- [ ] **F4 – Keuzelijst "wie".** De keuzelijst "wie" (spec 029 F2) staat bovenaan de pagina zolang minstens één onderdeel aan staat dat hem gebruikt: Voortgang, Evaluaties per week of Te beoordelen door collega. Staan die drie uit, dan staat er geen keuzelijst. Werkvoorraad en Te beoordelen door mij gaan altijd over de verzoeken aan de gebruiker.
+- [x] **F3 – Volgorde.** Op Evaluaties staan de onderdelen die aan staan altijd in de volgorde van F2: Voortgang, Evaluaties per week, Werkvoorraad, Te beoordelen door mij, Te beoordelen door collega. Een onderdeel dat uit staat, laat geen lege plek of kop achter.
+- [x] **F4 – Keuzelijst "wie".** De keuzelijst "wie" (spec 029 F2) staat bovenaan de pagina zolang minstens één onderdeel aan staat dat hem gebruikt: Voortgang, Evaluaties per week of Te beoordelen door collega. Staan die drie uit, dan staat er geen keuzelijst. Werkvoorraad en Te beoordelen door mij gaan altijd over de verzoeken aan de gebruiker.
   - *Acceptatie:* alleen Werkvoorraad en Te beoordelen door mij aan → geen keuzelijst "wie" op Evaluaties.
-- [ ] **F5 – Alles uit.** Staan alle onderdelen van Evaluaties uit, dan staat er op Evaluaties: "Je hebt alle onderdelen uitgezet. Kies in Instellingen › Evaluaties wat je hier wilt zien.", met een link naar die sectie (spec 053 F9: de sectie staat dan open).
-- [ ] **F6 – Verversen.** Verversen op Evaluaties volgt [spec 041](../041-verversen-contextueel/spec.md): staat de keuzelijst "wie" op de pagina, dan de studenten van die keuze (F2); anders alle studenten die niet verborgen zijn, zoals op een pagina zonder studenten (F4).
-- [ ] **F7 – Wat niet verandert.** De teller bij Evaluaties in de zijbalk (aantal verzoeken dat op jou wacht) staat er altijd, ook als Te beoordelen door mij uit staat. De live-updates van [spec 063](../063-live-bijwerken/spec.md) werken voor de onderdelen die aan staan.
-- [ ] **F8 – Alles verwijderen.** Alles verwijderen ([spec 014](../014-alles-verwijderen/spec.md)) zet deze keuzes terug op de standaard van F2, net als de andere weergave-instellingen (zoals de keuze "wie" en de vinkjes van spec 051).
+- [x] **F5 – Alles uit.** Staan alle onderdelen van Evaluaties uit, dan staat er op Evaluaties: "Je hebt alle onderdelen uitgezet. Kies in Instellingen › Evaluaties wat je hier wilt zien.", met een link naar die sectie (spec 053 F9: de sectie staat dan open).
+- [x] **F6 – Verversen.** Verversen op Evaluaties volgt [spec 041](../041-verversen-contextueel/spec.md): staat de keuzelijst "wie" op de pagina, dan de studenten van die keuze (F2); anders alle studenten die niet verborgen zijn, zoals op een pagina zonder studenten (F4).
+- [x] **F7 – Wat niet verandert.** De teller bij Evaluaties in de zijbalk (aantal verzoeken dat op jou wacht) staat er altijd, ook als Te beoordelen door mij uit staat. De live-updates van [spec 063](../063-live-bijwerken/spec.md) werken voor de onderdelen die aan staan.
+- [x] **F8 – Alles verwijderen.** Alles verwijderen ([spec 014](../014-alles-verwijderen/spec.md)) zet deze keuzes terug op de standaard van F2, net als de andere weergave-instellingen (zoals de keuze "wie" en de vinkjes van spec 051).
 
 ### Buiten scope
 
@@ -89,3 +89,4 @@ WEERGAVE
 
 - 2026-12-08 – spec aangemaakt op verzoek van de gebruiker, als aanvulling bij het overnemen van Morris' specs 055–057 en 059. Status uitgewerkt
 - 2026-12-08 – gebouwd (nog niet in de spec afgevinkt); daarna op verzoek van de gebruiker [spec 066](../066-overzicht-indelen/spec.md) toegevoegd: de beeswarm staat standaard uit en zijn keuze staat ook in de sectie Overzicht (F2)
+- 2026-12-08 – gebouwd; door de gebruiker bekeken en op klaar gezet. Status klaar

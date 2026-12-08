@@ -1,6 +1,6 @@
 # 066 – Zelf kiezen wat er op Overzicht staat
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -88,3 +88,4 @@ WEERGAVE
 
 - 2026-12-08 – spec aangemaakt op verzoek van de gebruiker, als vervolg op spec 065. Status uitgewerkt
 - 2026-12-08 – gebouwd: `evaluations_layout.py` kent nu ook de blokken van Overzicht (`overview_parts`); de beeswarm staat daar en de sectie Evaluaties schrijft dezelfde keuze (F6). Overzicht toont de blokken in vaste volgorde; zonder tabel een kaart met alleen de filters (zonder zoeken) en `data-refresh-students` voor Verversen; de staafgrafiek is een gedeeld onderdeel (`_week_bars.html`) van Evaluaties en Overzicht. Tests in `tests/test_evaluations_layout.py` (`TestOverview`); de volledige suite slaagt (1120). Status in bouw tot de gebruiker het heeft bekeken
+- 2026-12-08 – door de gebruiker bekeken en op klaar gezet. Status klaar

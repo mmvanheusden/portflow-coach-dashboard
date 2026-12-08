@@ -1,6 +1,6 @@
 # 067 – AI-overzicht in plaats van niveau-advies
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -106,3 +106,4 @@ Geen nieuwe schets. Het tabblad AI-overzicht van de evaluatiepagina ([spec 055](
 - 2026-12-08 – spec aangemaakt op basis van spec 061 en de code van Morris (pull request #15), op verzoek van de gebruiker: geen niveau-advies maar een overzicht dat helpt ontdekken wat er in de evaluatie zit; het eigen oordeel vervalt. Vragen 1–4 beantwoord. Status uitgewerkt
 - 2026-12-08 – gebouwd: F1–F12, op basis van de code van Morris zonder embeddings en thema's, met het hoofdstuk Samenhang in de standaardopdracht. Spec 040 F5 en F24–F26 vervallen, spec 055 F2/F4a bijgewerkt. Tests in `tests/test_ai_advice.py` (o.a. `TestOverview`, `test_fourth_chapter_is_coherence`, `test_called_ai_overview_everywhere`), `test_ai_log.py`, `test_settings_ai_section.py`. Status in bouw
 - 2026-12-08 – geprobeerd met gemma4:12b-it-qat op een echt verzoek (1 vaardigheid, 2 genoemde bewijsstukken): overzicht in 36–39 s, per vaardigheid opgemaakt. Met de eigen opdracht van de gebruiker kwam er nog een niveau uit (vraag 5); na het vervangen van die opdracht in de testdatabases (de map van de worktree en de hoofdmap) gaf het model de vier hoofdstukken, met Samenhang, zonder niveau. In de geïnstalleerde app is de eigen opdracht nog niet vervangen. Opgemerkt: het model schrijft soms "hij" en herhaalt de naam van de vaardigheid als eerste kop
+- 2026-12-08 – door de gebruiker bekeken en op klaar gezet. Status klaar

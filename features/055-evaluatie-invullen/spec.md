@@ -1,6 +1,6 @@
 # 055 – Evaluatie invullen op de evaluatiepagina
 
-**Status:** uitgewerkt <!-- idee | uitgewerkt | in bouw | klaar -->
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
 **Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
@@ -24,29 +24,29 @@ Herindeling van de evaluatiepagina uit [spec 039](../039-evaluatie-voorbereiden/
 
 ## Functionele eisen
 
-- [ ] **F1 – Twee kolommen over de hele breedte.** Direct onder de bovenbalk is de pagina verdeeld in een **linkerdeel van ongeveer 70%** en een **rechterdeel van ongeveer 30%**. De pagina gebruikt de hele breedte van het venster (geen maximale breedte) en de twee delen vullen de hoogte tot onderaan het venster; elk deel **scrolt apart**. Op een smal scherm (onder 1100 px) staat het rechterdeel onder het linkerdeel en scrolt de pagina gewoon. Er staat **geen kaart met het verzoek** boven: het kruimelpad noemt de student (met link) en de titel. Verversen haalt deze student nog steeds als eerste op (spec 039 F14, spec 041 F3).
+- [x] **F1 – Twee kolommen over de hele breedte.** Direct onder de bovenbalk is de pagina verdeeld in een **linkerdeel van ongeveer 70%** en een **rechterdeel van ongeveer 30%**. De pagina gebruikt de hele breedte van het venster (geen maximale breedte) en de twee delen vullen de hoogte tot onderaan het venster; elk deel **scrolt apart**. Op een smal scherm (onder 1100 px) staat het rechterdeel onder het linkerdeel en scrolt de pagina gewoon. Er staat **geen kaart met het verzoek** boven: het kruimelpad noemt de student (met link) en de titel. Verversen haalt deze student nog steeds als eerste op (spec 039 F14, spec 041 F3).
   - *Acceptatie:* op een scherm van 2560 px breed loopt de pagina tot de rechterrand; scrollen in het linkerdeel laat het rechterdeel staan, en andersom.
-- [ ] **F2 – Links: tabbladen.** Bovenaan het linkerdeel staat een rij knoppen: **Uitleg**, **AI-overzicht** ([spec 067](../067-ai-overzicht/spec.md)), een scheidingslijn, en daarna één knop per bewijsstuk dat de student noemt (vermelding "@naam" in de toelichting, de algemene toelichting of een zelfevaluatie), in de volgorde waarin ze voor het eerst genoemd worden. Eén knop is actief; standaard is dat Uitleg.
+- [x] **F2 – Links: tabbladen.** Bovenaan het linkerdeel staat een rij knoppen: **Uitleg**, **AI-overzicht** ([spec 067](../067-ai-overzicht/spec.md)), een scheidingslijn, en daarna één knop per bewijsstuk dat de student noemt (vermelding "@naam" in de toelichting, de algemene toelichting of een zelfevaluatie), in de volgorde waarin ze voor het eerst genoemd worden. Eén knop is actief; standaard is dat Uitleg.
   - *Acceptatie:* een verzoek met "@Onderzoek.docx" en "@Poster.png" in de zelfevaluatie toont de knoppen "Uitleg", "AI-overzicht" | "Onderzoek.docx", "Poster.png".
-- [ ] **F3 – Uitleg.** Onder de knop Uitleg staan de toelichting bij het verzoek en de algemene toelichting (spec 039 F5, spec 037 F9), en per gevraagde vaardigheid de zelfevaluatie met het gevraagde niveau. Een klik op een vermelding in de tekst opent het tabblad van dat bewijsstuk.
+- [x] **F3 – Uitleg.** Onder de knop Uitleg staan de toelichting bij het verzoek en de algemene toelichting (spec 039 F5, spec 037 F9), en per gevraagde vaardigheid de zelfevaluatie met het gevraagde niveau. Een klik op een vermelding in de tekst opent het tabblad van dat bewijsstuk.
   - *Acceptatie:* een klik op de link "@Onderzoek.docx" in de zelfevaluatie maakt het tabblad "Onderzoek.docx" actief; er gaat geen zijpaneel open.
-- [ ] **F4 – Bewijsstuk bekijken.** Het tabblad van een bewijsstuk toont in het linkerdeel hetzelfde als het zijpaneel nu ([spec 036](../036-bewijsstuk-lezen/spec.md), [spec 038](../038-bestanden-bekijken/spec.md)): de tekst of het bestand (pdf, afbeelding, video) met **Groot bekijken** en **Downloaden**, en de feedbackvragen erop. Het wordt pas opgehaald als je het tabblad voor het eerst opent.
+- [x] **F4 – Bewijsstuk bekijken.** Het tabblad van een bewijsstuk toont in het linkerdeel hetzelfde als het zijpaneel nu ([spec 036](../036-bewijsstuk-lezen/spec.md), [spec 038](../038-bestanden-bekijken/spec.md)): de tekst of het bestand (pdf, afbeelding, video) met **Groot bekijken** en **Downloaden**, en de feedbackvragen erop. Het wordt pas opgehaald als je het tabblad voor het eerst opent.
   - *Acceptatie:* tabblad "Onderzoek.docx" toont het document als pdf; terug naar Uitleg en weer terug haalt het niet opnieuw op.
-- [ ] **F4a – AI-overzicht.** Het tabblad AI-overzicht bevat het blok van [spec 040](../040-ai-advies-niveau/spec.md) zoals [spec 067](../067-ai-overzicht/spec.md) het maakt: zonder "Jouw oordeel" en zonder niveau-advies. Het staat los van het rechterdeel. Komt de pagina terug na een actie van het overzicht (adres eindigt op `#ai-advies`), dan is dat tabblad actief.
+- [x] **F4a – AI-overzicht.** Het tabblad AI-overzicht bevat het blok van [spec 040](../040-ai-advies-niveau/spec.md) zoals [spec 067](../067-ai-overzicht/spec.md) het maakt: zonder "Jouw oordeel" en zonder niveau-advies. Het staat los van het rechterdeel. Komt de pagina terug na een actie van het overzicht (adres eindigt op `#ai-advies`), dan is dat tabblad actief.
   - *Acceptatie:* na "Overzicht vragen" staat het tabblad AI-overzicht open met de voortgang.
-- [ ] **F5 – Rechts: niveau per vaardigheid.** Per gevraagde vaardigheid (OC … RE) staan de code en de naam, het niveau dat de student vraagt en de niveaus `0` … `4` **verticaal onder elkaar**. Elk niveau toont "**N · titel**" (de titel van dat niveau in LEF; bij `0` "Startniveau"). Het gekozen niveau toont daaronder ook de **omschrijving**: de LEF-tekst van dat niveau, letterlijk uit [vaardigheden-niveaus-LEF.md](../../docs/vaardigheden-niveaus-LEF.md).
+- [x] **F5 – Rechts: niveau per vaardigheid.** Per gevraagde vaardigheid (OC … RE) staan de code en de naam, het niveau dat de student vraagt en de niveaus `0` … `4` **verticaal onder elkaar**. Elk niveau toont "**N · titel**" (de titel van dat niveau in LEF; bij `0` "Startniveau"). Het gekozen niveau toont daaronder ook de **omschrijving**: de LEF-tekst van dat niveau, letterlijk uit [vaardigheden-niveaus-LEF.md](../../docs/vaardigheden-niveaus-LEF.md).
   - *Acceptatie:* bij KO staan vijf regels onder elkaar, "0 · Startniveau" tot "4 · …"; je klikt op 2 → onder "2 · <titel>" staat de LEF-tekst van KO niveau 2; je klikt op 3 → die van niveau 3, en die van 2 is weg.
-- [ ] **F6 – Rechts: toelichting.** Per vaardigheid een tekstvak voor je toelichting. Geen algemene toelichting.
+- [x] **F6 – Rechts: toelichting.** Per vaardigheid een tekstvak voor je toelichting. Geen algemene toelichting.
   - *Acceptatie:* bij een verzoek met OC en KO staan twee tekstvakken: OC en KO.
-- [ ] **F7 – Wie beoordeelt.** Bij elke vaardigheid staat wie hem beoordeelt (coach of gildemeester, [vaardigheden-openict.md](../../docs/vaardigheden-openict.md)). Alle gevraagde vaardigheden zijn in te vullen.
+- [x] **F7 – Wie beoordeelt.** Bij elke vaardigheid staat wie hem beoordeelt (coach of gildemeester, [vaardigheden-openict.md](../../docs/vaardigheden-openict.md)). Alle gevraagde vaardigheden zijn in te vullen.
   - *Acceptatie:* bij PL staat "gildemeester beoordeelt" en PL is in te vullen.
-- [ ] **F8 – Concept bewaren.** Wat je invult, wordt lokaal bewaard terwijl je typt ("Concept bewaard"). Kom je terug op de pagina (bijvoorbeeld via Te beoordelen), dan staat het er nog. **Alles verwijderen** ([spec 014](../014-alles-verwijderen/spec.md)) wist de concepten.
+- [x] **F8 – Concept bewaren.** Wat je invult, wordt lokaal bewaard terwijl je typt ("Concept bewaard"). Kom je terug op de pagina (bijvoorbeeld via Te beoordelen), dan staat het er nog. **Alles verwijderen** ([spec 014](../014-alles-verwijderen/spec.md)) wist de concepten.
   - *Acceptatie:* je kiest niveau 2 en typt een zin, gaat naar Evaluaties en weer terug → niveau 2 en de zin staan er nog.
-- [ ] **F9 – Kopiëren.** Het dashboard verstuurt niets naar Portflow. Bij elke toelichting staat een knop **Kopiëren**, zodat je de tekst in Portflow kunt plakken.
+- [x] **F9 – Kopiëren.** Het dashboard verstuurt niets naar Portflow. Bij elke toelichting staat een knop **Kopiëren**, zodat je de tekst in Portflow kunt plakken.
   - *Acceptatie:* Kopiëren bij OC zet de tekst van OC op het klembord en toont kort "Gekopieerd".
-- [ ] **F10 – Weg van deze pagina.** Niet meer op de evaluatiepagina (gekozen 2026-12-08): de knoppen **Vorige / Volgende** (spec 039 F13), **Stand van zaken** met de weekgrafiek (spec 039 F2, F3), de tijdlijn **Bewijsstukken per vaardigheid** (F7), en per vaardigheid de lijsten bewijsstukken, eerdere evaluaties en feedbackvragen (F8, F11, F12). De LEF-tekst (F10) staat nu rechts (F5). Stand van zaken en de bewijsstukken staan op de studentpagina ([spec 032](../032-studentpagina/spec.md)), bereikbaar via de naam van de student.
+- [x] **F10 – Weg van deze pagina.** Niet meer op de evaluatiepagina (gekozen 2026-12-08): de knoppen **Vorige / Volgende** (spec 039 F13), **Stand van zaken** met de weekgrafiek (spec 039 F2, F3), de tijdlijn **Bewijsstukken per vaardigheid** (F7), en per vaardigheid de lijsten bewijsstukken, eerdere evaluaties en feedbackvragen (F8, F11, F12). De LEF-tekst (F10) staat nu rechts (F5). Stand van zaken en de bewijsstukken staan op de studentpagina ([spec 032](../032-studentpagina/spec.md)), bereikbaar via de naam van de student.
   - *Acceptatie:* de evaluatiepagina bevat geen voortgangstabel, weekgrafiek of bewijsstukkentijdlijn meer.
-- [ ] **F11 – Alleen lezen bij een ander of na beoordelen.** Is het verzoek niet (meer) open aan de gebruiker (aan een collega, of al beoordeeld), dan is het rechterdeel niet in te vullen. Het toont per vaardigheid het gegeven niveau en de toelichting van de beoordelaar; is er nog niets gegeven, dan staat er "Nog niet beoordeeld".
+- [x] **F11 – Alleen lezen bij een ander of na beoordelen.** Is het verzoek niet (meer) open aan de gebruiker (aan een collega, of al beoordeeld), dan is het rechterdeel niet in te vullen. Het toont per vaardigheid het gegeven niveau en de toelichting van de beoordelaar; is er nog niets gegeven, dan staat er "Nog niet beoordeeld".
   - *Acceptatie:* een beoordeeld verzoek toont rechts bij OC "niveau 2" met de tekst van de coach, zonder keuzes of tekstvakken.
 
 ### Buiten scope
@@ -108,3 +108,4 @@ Schets (nog geen ontwerp in `design/`):
 - 2026-12-06 – spec gemaakt en gebouwd door Morris in pull request #15
 - 2026-12-08 – overgenomen in deze repository; keuzes opnieuw bevestigd door de gebruiker (weghalen zoals Morris, "Jouw oordeel" los). Status uitgewerkt
 - 2026-12-08 – op verzoek van de gebruiker: het tabblad heet AI-overzicht en "Jouw oordeel" vervalt ([spec 067](../067-ai-overzicht/spec.md)); F2 en F4a aangepast
+- 2026-12-08 – gebouwd op basis van de code van Morris (pull request #15); door de gebruiker bekeken en op klaar gezet. Status klaar
