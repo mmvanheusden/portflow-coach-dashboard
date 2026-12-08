@@ -70,7 +70,7 @@ Wijkt de bouw af van de spec? Dan wordt eerst de spec aangepast.
 |---|---|---|
 | 001 | [Studentenoverzicht](001-studentenoverzicht/spec.md) | `klaar` |
 | 002 | [Basisapplicatie en schil](002-app-schil/spec.md) | `klaar` |
-| 003 | [Portflow verbinden](003-portflow-verbinden/spec.md) | `in bouw` (F17 niet getest; F18 nog testen op Windows) |
+| 003 | [Portflow verbinden](003-portflow-verbinden/spec.md) | `klaar` (F17 niet getest) |
 | 004 | [Studenten toevoegen](004-studenten-toevoegen/spec.md) | `klaar` (dekt nu alleen de lege staat, het keuzescherm en "Uit Portflow kiezen"; niet echt getest met Portflow) |
 | 005 | [Gegevens ophalen en verversen](005-gegevens-ophalen/spec.md) | `klaar` |
 | 006 | [Gildemeesters en gildes](006-gildemeesters/spec.md) | `klaar` |

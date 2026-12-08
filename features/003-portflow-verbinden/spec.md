@@ -1,7 +1,7 @@
 # 003 – Portflow verbinden
 
-**Status:** in bouw <!-- idee | uitgewerkt | in bouw | klaar -->
-**Laatst bijgewerkt:** 2026-12-07
+**Status:** klaar <!-- idee | uitgewerkt | in bouw | klaar -->
+**Laatst bijgewerkt:** 2026-12-08
 
 ## Doel
 
@@ -96,7 +96,7 @@ Inspiratie: de console-app ([`docs/portflow-console-app.py`](../../docs/portflow
 
 Aanleiding: [issue #9](https://github.com/petersnoek-hu/portflow-coach-dashboard/issues/9). Het inlogvenster verdwijnt soms achter andere vensters. De app draait als onzichtbaar achtergrondproces (Windows: `pythonw`, macOS: `nohup` vanuit de launcher). Daarom mag het venster van het besturingssysteem niet altijd naar voren komen. Zie *Onderzoek* hieronder.
 
-- [ ] **F18 – Inlogvenster naar voren.** *(Gebouwd; op Windows nog te testen door Hans.)* Opent de app het inlogvenster (F1, F6, F7, F9), ook bij het automatisch verversen (F7), dan zorgt hij dat het venster bovenop de andere vensters staat, in alle drie de inlogbrowsers (Chrome, Edge, Firefox; [spec 045](../045-browserkeuze/spec.md)):
+- [x] **F18 – Inlogvenster naar voren.** Opent de app het inlogvenster (F1, F6, F7, F9), ook bij het automatisch verversen (F7), dan zorgt hij dat het venster bovenop de andere vensters staat, in alle drie de inlogbrowsers (Chrome, Edge, Firefox; [spec 045](../045-browserkeuze/spec.md)):
   - **Windows:** de app zet het nieuwe venster kort op "altijd bovenop" en daarna weer terug. Het venster neemt de toetsenbordfocus niet over. Daarnaast knippert de knop in de taakbalk.
   - **macOS:** de app maakt het programma van het inlogvenster het voorste programma via System Events (het eigen browserproces, herkend aan het procesnummer, niet de browser waarin de gebruiker het dashboard bekijkt). De eerste keer vraagt macOS om toestemming ("… wil System Events besturen"). Weigert de gebruiker, dan probeert de app het zonder System Events (dat lukt op macOS 14 en nieuwer niet altijd) en vraagt hij niet opnieuw; de toestemming is later te geven in Systeeminstellingen › Privacy en beveiliging › Automatisering.
   - Lukt het naar voren halen niet, dan gaat het inloggen gewoon door, zonder foutmelding.
@@ -183,3 +183,4 @@ Schets van het paneel (bij "Verbonden"):
 - 2026-12-07 – open vragen beantwoord door de gebruiker: op macOS met toestemmingsvraag voor System Events, ook naar voren bij automatisch verversen, Hans test op Windows via een beta. F18 aangepast. Status uitgewerkt voor F18–F19; nog niet gebouwd
 - 2026-12-07 – F18 en F19 gebouwd: `dashboard/window_front.py` (Windows: `SetWindowPos` "altijd bovenop" aan en uit plus `FlashWindowEx`; macOS: System Events, en zonder toestemming `NSRunningApplication`), aangeroepen vanuit `portflow_login.py` en `firefox_login.py` als het venster zichtbaar is. Afwijking van de spec, met de gebruiker besproken: de uitleg van F19 staat in het paneel en de tooltip, niet in de subtekst van de bovenbalk, omdat die knop lange tekst afkort (F19 aangepast). Tests in `tests/test_window_front.py` en `tests/test_browsers.py`. Echt getest op de Mac (macOS 26.6): een Chrome- en een Firefox-venster met een tijdelijk profiel kwamen vóór Finder te staan via `NSRunningApplication`, en het procesnummer uit `SingletonLock` klopte. Niet getest: de route via System Events met de toestemmingsvraag, en alles op Windows (Hans test met een beta). Status in bouw tot de Windows-test
 - 2026-12-08 – F2: de naam staat niet meer onderin de zijbalk maar bovenaan in het gebruikersmenu achter de avatar rechtsboven ([spec 060](../060-gebruikersmenu-rechtsboven/spec.md))
+- 2026-12-08 – F18 getest via de beta (commit `0f6b7f2`); volgens de gebruiker werkte het. F18 afgevinkt, issue #9 opgelost. Status klaar, met F17 nog open (niet getest)
